@@ -14,31 +14,30 @@ def _sorted(net: Network, conn: pd.DataFrame) -> Network:
     return net
 
 
-def _place(net: Network, s: dict, near=None) -> int:
-    """A station from the config: an existing stop (`stop`) or a new one (`name`, `lat`, `lon`)."""
+def _place(net: Network, s: dict) -> int:
+    """A station from the config: an existing one (`stop`, first platform) or a new one (`name`, `lat`, `lon`)."""
     if "stop" in s:
-        return net.find(s["stop"], near=near)
+        return net.at(s["stop"])[0]
     return net.add_stop(s["name"], s["lat"], s["lon"])
 
 
 def extend_line(net: Network, line: str, terminus: str, stations: list[dict], dwell: float = 0.5) -> Network:
     """Run every trip that starts or ends at `terminus` on to new stations. `minutes` is the time from the stop before."""
-    t = net.find(terminus, line=line)
+    ends = net.at(terminus, re.escape(line))
     new = [_place(net, s) for s in stations]
     run = [float(s["minutes"]) for s in stations]
-    chain = [t, *new]
     c = net.conn
     mine = c[c.route == line]
     first, last = mine.groupby("trip").head(1), mine.groupby("trip").tail(1)
     rows = []
-    for r in last[last.b == t].itertuples():  # outbound: keep going after the old last stop
-        now = r.arr + dwell
+    for r in last[last.b.isin(ends)].itertuples():  # outbound: keep going after the old last stop
+        now, chain = r.arr + dwell, [r.b, *new]
         for k, m in enumerate(run):
             rows.append((now, now + m, chain[k], chain[k + 1], r.trip, line, r.mode))
             now += m + dwell
     n_out = len(rows)
-    for r in first[first.a == t].itertuples():  # inbound: start earlier, reach the old first stop on time
-        now = r.dep - dwell
+    for r in first[first.a.isin(ends)].itertuples():  # inbound: start earlier, reach the old first stop on time
+        now, chain = r.dep - dwell, [r.a, *new]
         for k, m in enumerate(run):
             rows.append((now - m, now, chain[k + 1], chain[k], r.trip, line, r.mode))
             now -= m + dwell
@@ -52,12 +51,7 @@ def close_section(net: Network, lines: str, stations: list[str]) -> Network:
     """Stop the matching lines between the listed stations. Trips are cut in two, so nobody can stay on board through the gap."""
     c = net.conn
     hit = c.route.map(lambda r: re.fullmatch(lines, r) is not None).to_numpy()
-    served = c[hit]
-    pool = set(served.a) | set(served.b)
-    closed = {i for i in pool if net.stops.name[i] in stations}
-    missing = set(stations) - {net.stops.name[i] for i in closed}
-    if missing:
-        raise KeyError(f"Stations not served by {lines}: {sorted(missing)}")
+    closed = [i for st in stations for i in net.at(st, lines)]  # raises an error for a wrong name
     gone = hit & c.a.isin(closed).to_numpy() & c.b.isin(closed).to_numpy()
     # number of removed hops before each row of the same trip = which piece of the trip it belongs to
     piece = pd.Series(gone.astype(int)).groupby(c.trip.to_numpy()).cumsum().to_numpy()

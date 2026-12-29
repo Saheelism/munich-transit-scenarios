@@ -11,7 +11,7 @@ COS = np.cos(np.radians(48.14))
 
 def stops(**metres):
     """Stops placed east of a start point, in metres."""
-    return pd.DataFrame([(n, 48.14, 11.5 + m / (R_LAT * COS)) for n, m in metres.items()], columns=["name", "lat", "lon"])
+    return pd.DataFrame([(n, n, 48.14, 11.5 + m / (R_LAT * COS)) for n, m in metres.items()], columns=["name", "station", "lat", "lon"])
 
 
 def conn(rows):
@@ -97,11 +97,11 @@ def test_wrong_names_are_reported(line):
     with pytest.raises(KeyError):
         scenarios.apply(line, [dict(type="close_section", lines="S1", stations=["A", "Nowhere"])])
     with pytest.raises(KeyError):
-        line.find("Nowhere")
+        line.at("Nowhere")
 
 
-def test_platforms_are_merged_only_when_close():
-    s = pd.DataFrame({"stop_id": ["1", "2", "3"], "stop_name": ["München, Laim", "Laim", "Laim"], "stop_lat": [48.14, 48.1405, 48.30], "stop_lon": [11.5] * 3})
+def test_stop_signs_are_merged_only_when_close():
+    s = pd.DataFrame({"stop_id": ["1", "2", "3"], "stop_name": ["München, Laim", "Laim", "Laim"], "station": ["Laim"] * 3, "stop_lat": [48.14, 48.1403, 48.30], "stop_lon": [11.5] * 3})
     merged, number = merge_platforms(s)
     assert len(merged) == 2 and number["1"] == number["2"] != number["3"]
 

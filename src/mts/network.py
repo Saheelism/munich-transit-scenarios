@@ -13,7 +13,7 @@ WALK_M_PER_MIN = 80.0  # 4.8 km/h
 DETOUR = 1.3  # real walking distance / straight line
 MAX_LINK_M = 500.0  # walking links between stops
 TRANSFER_MIN = 2.0  # least time to change vehicles
-MERGE_M = 300.0  # platforms with the same name within this distance are one stop
+MERGE_M = 60.0  # stop signs with the same name within this distance (two sides of a street) are one stop
 
 R_LAT = 111_195.0  # metres per degree of latitude
 
@@ -41,7 +41,7 @@ def short_name(name: str) -> str:
 
 @dataclass
 class Network:
-    """stops: name, lat, lon. conn: dep, arr, a, b (stop numbers), trip, route (line name), mode. Sorted by dep."""
+    """stops: name, station, lat, lon (one row per platform or bus stop). conn: dep, arr, a, b (stop numbers), trip, route (line name), mode. Sorted by dep."""
 
     stops: pd.DataFrame
     conn: pd.DataFrame
@@ -50,27 +50,19 @@ class Network:
     def copy(self) -> "Network":
         return Network(self.stops.copy(), self.conn.copy(), list(self.notes))
 
-    def find(self, name: str, near: tuple[float, float] | None = None, line: str | None = None) -> int:
-        """Stop number for a name. `line` limits the search to stops that line serves; `near` (lat, lon) picks the closest."""
-        want = short_name(name).lower()
-        pool = self.stops
+    def at(self, station: str, line: str | None = None) -> list[int]:
+        """Numbers of all platforms of a station; with `line` (a regular expression) only those the line serves."""
+        hit = self.stops.index[self.stops.station == short_name(station)]
         if line:
-            c = self.conn[self.conn.route == line]
-            pool = pool.loc[sorted(set(c.a) | set(c.b))]
-        names = pool.name.str.lower()
-        hit = pool[names == want]
-        if hit.empty:
-            hit = pool[names.str.startswith(want)]
-        if hit.empty:
-            raise KeyError(f"No stop called '{name}'" + (f" on line {line}" if line else ""))
-        if near is not None and len(hit) > 1:
-            d = np.linalg.norm(to_xy(hit.lat, hit.lon) - to_xy([near[0]], [near[1]]), axis=1)
-            return int(hit.index[int(d.argmin())])
-        return int(hit.index[0])
+            c = self.conn[self.conn.route.str.fullmatch(line)]
+            hit = hit[hit.isin(np.union1d(c.a, c.b))]
+        if not len(hit):
+            raise KeyError(f"No station called '{station}'" + (f" on line {line}" if line else ""))
+        return [int(i) for i in hit]
 
     def add_stop(self, name: str, lat: float, lon: float) -> int:
         i = len(self.stops)
-        self.stops.loc[i] = [name, lat, lon]
+        self.stops.loc[i] = [name, name, lat, lon]
         return i
 
     def links(self) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -88,13 +80,13 @@ class Network:
 
 
 def merge_platforms(stops: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, int]]:
-    """One stop per place: rows with the same name within MERGE_M belong together."""
-    stops = stops.assign(name=stops.stop_name.map(short_name))
+    """Join stop signs with the same name and station that are within MERGE_M; platforms stay separate."""
+    stops = stops.assign(name=stops.stop_name.map(short_name), station=stops.station.map(short_name))
     xy = to_xy(stops.stop_lat, stops.stop_lon)
     ids = stops.stop_id.to_numpy()
     number: dict[str, int] = {}
     rows = []
-    for name, idx in stops.groupby("name", sort=True).indices.items():
+    for (name, station), idx in stops.groupby(["name", "station"], sort=True).indices.items():
         left = list(idx)
         while left:
             seed = left[0]
@@ -102,8 +94,8 @@ def merge_platforms(stops: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, int]]:
             left = [i for i in left if i not in group]
             for i in group:
                 number[ids[i]] = len(rows)
-            rows.append((name, stops.stop_lat.to_numpy()[group].mean(), stops.stop_lon.to_numpy()[group].mean()))
-    return pd.DataFrame(rows, columns=["name", "lat", "lon"]), number
+            rows.append((name, station, stops.stop_lat.to_numpy()[group].mean(), stops.stop_lon.to_numpy()[group].mean()))
+    return pd.DataFrame(rows, columns=["name", "station", "lat", "lon"]), number
 
 
 def load(data: Path) -> Network:

@@ -47,6 +47,9 @@ def extract_gtfs(gtfs: Path, out: Path, date: str) -> None:
     out.mkdir(parents=True, exist_ok=True)
     stops = pd.read_csv(gtfs / "stops.txt", dtype=str)
     stops["stop_lat"], stops["stop_lon"] = stops.stop_lat.astype(float), stops.stop_lon.astype(float)
+    # the feed lists every platform; keep the name of the station it belongs to
+    parent = stops.stop_id.map(dict(zip(stops.stop_id, stops.get("parent_station", pd.Series(index=stops.index, dtype=str)))))
+    stops["station"] = parent.map(dict(zip(stops.stop_id, stops.stop_name))).fillna(stops.stop_name)
     stops = stops[in_box(stops.stop_lat, stops.stop_lon)]
     keep = set(stops.stop_id)
     trips = pd.read_csv(gtfs / "trips.txt", dtype=str)
@@ -71,7 +74,7 @@ def extract_gtfs(gtfs: Path, out: Path, date: str) -> None:
     trips.assign(trip=trips.trip_id.map(num))[["trip", "route_id"]].to_csv(out / "trips.csv.gz", index=False)
     st.assign(trip=st.trip_id.map(num))[["trip", "seq", "stop_id", "arr", "dep"]].to_csv(out / "stop_times.csv.gz", index=False)
     routes[["route_id", "route_short_name", "route_type"]].to_csv(out / "routes.csv", index=False)
-    stops[stops.stop_id.isin(set(st.stop_id))][["stop_id", "stop_name", "stop_lat", "stop_lon"]].to_csv(out / "stops.csv.gz", index=False)
+    stops[stops.stop_id.isin(set(st.stop_id))][["stop_id", "stop_name", "station", "stop_lat", "stop_lon"]].to_csv(out / "stops.csv.gz", index=False)
     print(f"{date}: {len(trips)} trips, {len(st)} stop times, {st.stop_id.nunique()} stops, {len(routes)} routes")
 
 
