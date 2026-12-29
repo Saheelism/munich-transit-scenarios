@@ -1,0 +1,43 @@
+# Downloads the open data once and commits the small study-area extract to data/.
+# Runs only when started by hand or when the extraction code changes, to go easy on the data providers.
+name: Prepare data
+on:
+  workflow_dispatch:
+    inputs:
+      date:
+        description: Service day (YYYYMMDD)
+        default: '20270113'
+  push:
+    branches: [main]
+    paths: [src/mts/extract.py, .github/workflows/data.yml]
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      AGENT: munich-transit-scenarios (https://github.com/Saheelism/munich-transit-scenarios)
+      DATE: ${{ inputs.date || '20270113' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q -e '.[extract]'
+      - name: Timetable (MVV, CC BY 4.0)
+        run: |
+          mkdir -p raw && curl -fsSL -A "$AGENT" -o raw/gtfs.zip https://www.mvv-muenchen.de/fileadmin/mediapool/developer/opendata/gesamt_gtfs.zip
+          unzip -q -o raw/gtfs.zip -d raw/gtfs && cat raw/gtfs/feed_info.txt
+      - name: Population (Zensus 2022, Statistisches Bundesamt)
+        run: |
+          curl -fsSL -A "$AGENT" -o raw/census.zip https://www.destatis.de/static/DE/zensus/gitterdaten/Zensus2022_Bevoelkerungszahl.zip
+          unzip -q -o raw/census.zip -d raw/census && find raw/census -type f
+          head -3 "$(find raw/census -iname '*100m*.csv' | head -1)"
+      - name: City boundary (OpenStreetMap, ODbL)
+        run: curl -fsSL -A "$AGENT" --data-urlencode 'data=[out:json][timeout:60];relation(62428);out geom;' https://overpass-api.de/api/interpreter -o raw/boundary.json
+      - run: python -m mts extract --gtfs raw/gtfs --census "$(find raw/census -iname '*100m*.csv' | head -1)" --boundary raw/boundary.json --date "$DATE"
+      - run: |
+          { echo "timetable: MVV GTFS, service day $DATE, downloaded $(date -u +%F)"; tail -1 raw/gtfs/feed_info.txt; echo "population: Zensus 2022 (15 May 2022)"; } > data/SOURCE.txt
+          ls -la data
+          git config user.name 'github-actions[bot]' && git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data && (git diff --cached --quiet || (git commit -qm "Update study-area data ($DATE)" && git pull -q --rebase && git push -q))

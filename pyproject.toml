@@ -1,0 +1,22 @@
+[project]
+name = "munich-transit-scenarios"
+version = "1.0.0"
+description = "Accessibility effects of changes to Munich's public transport network"
+authors = [{ name = "Saheel Khirodkar" }]
+license = { text = "MIT" }
+requires-python = ">=3.11"
+dependencies = ["numpy", "pandas", "scipy", "numba", "pyyaml", "matplotlib"]
+
+[project.optional-dependencies]
+extract = ["pyproj", "shapely"]
+test = ["pytest"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
