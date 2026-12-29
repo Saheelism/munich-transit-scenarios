@@ -25,7 +25,7 @@ def zones_at(net, idx, pop):
 
 
 def reach(net, z, budgets, at=450.0):
-    return access.reachable(net, z, budgets, access.Window(at, at + 1, 5))[0]
+    return access.reachable(net, z, budgets, access.Window(at, at + 1, 5))
 
 
 @pytest.fixture
@@ -58,10 +58,18 @@ def test_walk_between_stops():
         assert reach(net, zones_at(net, [0, 1, 3], [1, 1, 1]), (30.0,))[0, 0] == people
 
 
+def test_ride_to_a_stop_that_is_also_in_walking_range():
+    # Origin at A can walk to B (700 m), but only the bus to B leaves enough time to walk on to D's far side
+    net = Network(stops(A=0, B=700, D=1150), conn([(450, 452, 0, 1, 0, "X", "B")]))
+    z = pd.DataFrame({"lat": 48.14, "lon": [11.5, 11.5 + 1900 / (R_LAT * COS)], "pop": [1, 1], "city": 1})
+    # bus 2 min, walk B-D 7.3 min, D to the destination (750 m) 12.2 min
+    assert reach(net, z, (21.4, 21.6))[0].tolist() == [1, 2]
+
+
 def test_average_over_departures(line):
     # B is reached within 15 min when leaving at 07:30 but not at 07:25; the train is gone at 07:40
     z = zones_at(line, [0, 1], [100, 10])
-    r = access.reachable(line, z, (15.0,), access.Window(445, 465, 5))[0]
+    r = access.reachable(line, z, (15.0,), access.Window(445, 465, 5))
     assert r[0, 0] == pytest.approx(100 + 10 * 2 / 4)  # 07:30 and 07:35 of four departures
 
 

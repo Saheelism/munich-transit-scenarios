@@ -24,7 +24,7 @@ def to_xy(lat, lon):
 
 
 def mode_of(route_type: str) -> str:
-    """U-Bahn, tram, rail or bus from basic and extended GTFS route types."""
+    """U-Bahn, tram, rail or bus from basic and extended GTFS route types. Note: the MVV feed files the S-Bahn under 0 (tram)."""
     t = int(route_type)
     if t == 1 or 400 <= t < 500:
         return "U"

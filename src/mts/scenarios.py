@@ -21,8 +21,11 @@ def _place(net: Network, s: dict) -> int:
     return net.add_stop(s["name"], s["lat"], s["lon"])
 
 
-def extend_line(net: Network, line: str, terminus: str, stations: list[dict], dwell: float = 0.5) -> Network:
-    """Run every trip that starts or ends at `terminus` on to new stations. `minutes` is the time from the stop before."""
+def extend_line(net: Network, line: str, terminus: str, stations: list[dict], dwell: float = 0.5, every: int = 1) -> Network:
+    """Run trips that start or end at `terminus` on to new stations. `minutes` is the time from the stop before.
+
+    `every: 2` extends only every second train.
+    """
     ends = net.at(terminus, re.escape(line))
     new = [_place(net, s) for s in stations]
     run = [float(s["minutes"]) for s in stations]
@@ -30,13 +33,13 @@ def extend_line(net: Network, line: str, terminus: str, stations: list[dict], dw
     mine = c[c.route == line]
     first, last = mine.groupby("trip").head(1), mine.groupby("trip").tail(1)
     rows = []
-    for r in last[last.b.isin(ends)].itertuples():  # outbound: keep going after the old last stop
+    for r in last[last.b.isin(ends)].sort_values("arr")[::every].itertuples():  # outbound: keep going after the old last stop
         now, chain = r.arr + dwell, [r.b, *new]
         for k, m in enumerate(run):
             rows.append((now, now + m, chain[k], chain[k + 1], r.trip, line, r.mode))
             now += m + dwell
     n_out = len(rows)
-    for r in first[first.a.isin(ends)].itertuples():  # inbound: start earlier, reach the old first stop on time
+    for r in first[first.a.isin(ends)].sort_values("dep")[::every].itertuples():  # inbound: start earlier, reach the old first stop on time
         now, chain = r.dep - dwell, [r.a, *new]
         for k, m in enumerate(run):
             rows.append((now - m, now, chain[k + 1], chain[k], r.trip, line, r.mode))

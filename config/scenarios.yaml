@@ -1,0 +1,45 @@
+# Study set-up. Every assumption that is not in the timetable is written here.
+window: { start: 450, end: 510, step: 5 }   # departures from 07:30 to 08:25, every 5 minutes
+budgets: [30, 45, 60]                       # door-to-door minutes
+main_budget: 45
+
+# U5 extension Laimer Platz - Pasing, under construction (opening planned for the 2030s).
+# Distances from the city's longitudinal sections: Laimer Platz - Baumschule Laim 1,129 m, - Am Knie 1,525 m.
+# Assumed: running times (about 35 km/h between stops plus 30 s dwell, 7 minutes in total), station positions
+# (read from the street crossings named in the plans) and unchanged buses and trams.
+u5: &u5
+  type: extend_line
+  line: U5
+  terminus: Laimer Platz
+  dwell: 0.5
+  stations: &stations
+    - { name: Baumschule Laim, lat: 48.1356, lon: 11.4862, minutes: 2.0 }
+    - { name: Am Knie (U), lat: 48.1446, lon: 11.4714, minutes: 2.5 }
+    - { name: Pasing (U), lat: 48.1490, lon: 11.4620, minutes: 1.5 }
+
+# S-Bahn trunk line closed between Pasing and Ostbahnhof. Trains still run on the outer branches.
+# Assumed: no replacement buses, regional trains and S7/S20 run as usual. This is a worst case.
+closure: &closure
+  type: close_section
+  lines: "S[1-68]"
+  stations: [Pasing, Laim, Hirschgarten, Donnersbergerbrücke, Hackerbrücke, Hbf, Karlsplatz (Stachus), Marienplatz, Isartor, Rosenheimer Platz, Ostbahnhof]
+
+scenarios:
+  today:       { title: Today, steps: [] }
+  u5:          { title: U5 to Pasing, steps: [*u5] }
+  closed:      { title: Trunk line closed, steps: [*closure] }
+  closed_u5:   { title: Trunk line closed with U5 to Pasing, steps: [*closure, *u5] }
+
+# Does the answer change if the assumptions do?
+sensitivity:
+  half_the_trains:
+    title: Only every second U5 train runs to Pasing (every 10 minutes)
+    steps: [{ <<: *u5, every: 2 }]
+  slower_trains:
+    title: Three minutes slower
+    steps:
+      - <<: *u5
+        stations:
+          - { name: Baumschule Laim, lat: 48.1356, lon: 11.4862, minutes: 3.0 }
+          - { name: Am Knie (U), lat: 48.1446, lon: 11.4714, minutes: 3.5 }
+          - { name: Pasing (U), lat: 48.1490, lon: 11.4620, minutes: 2.5 }

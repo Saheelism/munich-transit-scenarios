@@ -41,20 +41,20 @@ def _near(a: np.ndarray, b: np.ndarray):
 
 @njit(parallel=True, cache=True)
 def _scan(dep, arr, ca, cb, trip, n_trips, n_stops, l_ptr, l_to, l_min, o_ptr, o_stop, o_min,
-          d_ptr, d_zone, d_min, w_ptr, w_zone, w_min, pop, starts, budgets, transfer, target):
+          d_ptr, d_zone, d_min, w_ptr, w_zone, w_min, pop, starts, budgets, transfer):
     n = len(o_ptr) - 1
     nz, nt, nb = len(pop), len(starts), len(budgets)
     limit = budgets.max()
     out = np.zeros((n, nb))
-    to_target = np.zeros(n)
     for o in prange(n):
         ready = np.empty(n_stops)  # when a vehicle can be boarded
         reach = np.empty(n_stops)  # when the traveller stands at the stop
+        rode = np.empty(n_stops)  # earliest arrival by vehicle; walks may only follow a ride, never another walk
         aboard = np.zeros(n_trips, np.uint8)
         best = np.empty(nz)
         for s in range(nt):
             t0 = starts[s]
-            ready[:] = np.inf; reach[:] = np.inf; aboard[:] = 0; best[:] = np.inf
+            ready[:] = np.inf; reach[:] = np.inf; rode[:] = np.inf; aboard[:] = 0; best[:] = np.inf
             for i in range(o_ptr[o], o_ptr[o + 1]):
                 t = t0 + o_min[i]
                 if t < reach[o_stop[i]]:
@@ -68,8 +68,10 @@ def _scan(dep, arr, ca, cb, trip, n_trips, n_stops, l_ptr, l_to, l_min, o_ptr, o
                         continue
                     aboard[tr] = 1
                 b, a = cb[k], arr[k]
-                if a < reach[b]:
-                    reach[b] = a
+                if a < rode[b]:
+                    rode[b] = a
+                    if a < reach[b]:
+                        reach[b] = a
                     if a + transfer < ready[b]:
                         ready[b] = a + transfer
                     for j in range(l_ptr[b], l_ptr[b + 1]):
@@ -80,7 +82,6 @@ def _scan(dep, arr, ca, cb, trip, n_trips, n_stops, l_ptr, l_to, l_min, o_ptr, o
                         w = a + max(l_min[j], transfer)
                         if w < ready[q]:
                             ready[q] = w
-            to_target[o] += min(reach[target] - t0, 2 * limit) / nt if target >= 0 else 0.0
             for i in range(w_ptr[o], w_ptr[o + 1]):  # places close enough to walk all the way
                 best[w_zone[i]] = w_min[i]
             for q in range(n_stops):
@@ -95,7 +96,7 @@ def _scan(dep, arr, ca, cb, trip, n_trips, n_stops, l_ptr, l_to, l_min, o_ptr, o
                 for m in range(nb):
                     if best[z] <= budgets[m]:
                         out[o, m] += pop[z] / nt
-    return out, to_target
+    return out
 
 
 @dataclass
@@ -105,13 +106,14 @@ class Window:
     step: float = 5.0
 
 
-def reachable(net: Network, z: pd.DataFrame, budgets=(30.0, 45.0, 60.0), window: Window = Window(), centre: int = -1):
-    """Residents reachable from each zone per time budget, and mean minutes to the stop `centre`."""
+def reachable(net: Network, z: pd.DataFrame, budgets=(30.0, 45.0, 60.0), window: Window = Window(), origins=None):
+    """Residents reachable from each zone (or only from the zones `origins`) per time budget."""
     sxy, zxy = to_xy(net.stops.lat, net.stops.lon), to_xy(z.lat, z.lon)
+    start = zxy if origins is None else zxy[origins]
     c = net.conn
     c = c[(c.dep >= window.start) & (c.dep <= window.end + max(budgets))]
     trip, uniq = pd.factorize(c.trip)
     return _scan(
         c.dep.to_numpy(np.float64), c.arr.to_numpy(np.float64), c.a.to_numpy(np.int32), c.b.to_numpy(np.int32),
-        trip.astype(np.int32), len(uniq), len(sxy), *net.links(), *_near(zxy, sxy), *_near(sxy, zxy), *_near(zxy, zxy),
-        z["pop"].to_numpy(np.float64), np.arange(window.start, window.end, window.step), np.array(budgets, np.float64), TRANSFER_MIN, centre)
+        trip.astype(np.int32), len(uniq), len(sxy), *net.links(), *_near(start, sxy), *_near(sxy, zxy), *_near(start, zxy),
+        z["pop"].to_numpy(np.float64), np.arange(window.start, window.end, window.step), np.array(budgets, np.float64), TRANSFER_MIN)

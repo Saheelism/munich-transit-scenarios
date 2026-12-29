@@ -1,0 +1,464 @@
+{
+  "city_residents": 1478944,
+  "main_budget": 45,
+  "budgets": {
+    "30": {
+      "u5_normal_day": {
+        "mean_before": 407119,
+        "mean_after": 409838,
+        "mean_change": 2719,
+        "mean_change_pct": 0.67,
+        "residents_gain_1pct": 160307,
+        "residents_gain_5pct": 51203,
+        "residents_gain_10pct": 25181,
+        "residents_gain_20pct": 9803,
+        "residents_lose_1pct": 0,
+        "residents_lose_5pct": 0,
+        "residents_lose_10pct": 0,
+        "residents_lose_20pct": 0
+      },
+      "closure_without_u5": {
+        "mean_before": 407119,
+        "mean_after": 390088,
+        "mean_change": -17031,
+        "mean_change_pct": -4.18,
+        "residents_gain_1pct": 0,
+        "residents_gain_5pct": 0,
+        "residents_gain_10pct": 0,
+        "residents_gain_20pct": 0,
+        "residents_lose_1pct": 1004396,
+        "residents_lose_5pct": 254458,
+        "residents_lose_10pct": 133566,
+        "residents_lose_20pct": 60831
+      },
+      "closure_with_u5": {
+        "mean_before": 407119,
+        "mean_after": 393228,
+        "mean_change": -13891,
+        "mean_change_pct": -3.41,
+        "residents_gain_1pct": 49309,
+        "residents_gain_5pct": 17996,
+        "residents_gain_10pct": 13640,
+        "residents_gain_20pct": 9698,
+        "residents_lose_1pct": 888353,
+        "residents_lose_5pct": 215632,
+        "residents_lose_10pct": 108117,
+        "residents_lose_20pct": 47683
+      },
+      "u5_during_closure": {
+        "mean_before": 390088,
+        "mean_after": 393228,
+        "mean_change": 3140,
+        "mean_change_pct": 0.81,
+        "residents_gain_1pct": 200814,
+        "residents_gain_5pct": 68962,
+        "residents_gain_10pct": 38666,
+        "residents_gain_20pct": 13216,
+        "residents_lose_1pct": 0,
+        "residents_lose_5pct": 0,
+        "residents_lose_10pct": 0,
+        "residents_lose_20pct": 0
+      },
+      "share_of_closure_loss_avoided_pct": 18.4,
+      "sensitivity": {
+        "half_the_trains": {
+          "title": "Only every second U5 train runs to Pasing (every 10 minutes)",
+          "normal_day": {
+            "mean_before": 407119,
+            "mean_after": 408740,
+            "mean_change": 1621,
+            "mean_change_pct": 0.4,
+            "residents_gain_1pct": 108119,
+            "residents_gain_5pct": 31829,
+            "residents_gain_10pct": 16471,
+            "residents_gain_20pct": 8583,
+            "residents_lose_1pct": 0,
+            "residents_lose_5pct": 0,
+            "residents_lose_10pct": 0,
+            "residents_lose_20pct": 0
+          },
+          "during_closure": {
+            "mean_before": 390088,
+            "mean_after": 391972,
+            "mean_change": 1884,
+            "mean_change_pct": 0.48,
+            "residents_gain_1pct": 123358,
+            "residents_gain_5pct": 39708,
+            "residents_gain_10pct": 22670,
+            "residents_gain_20pct": 10042,
+            "residents_lose_1pct": 0,
+            "residents_lose_5pct": 0,
+            "residents_lose_10pct": 0,
+            "residents_lose_20pct": 0
+          },
+          "share_of_closure_loss_avoided_pct": 11.1
+        },
+        "slower_trains": {
+          "title": "Three minutes slower",
+          "normal_day": {
+            "mean_before": 407119,
+            "mean_after": 408821,
+            "mean_change": 1702,
+            "mean_change_pct": 0.42,
+            "residents_gain_1pct": 102922,
+            "residents_gain_5pct": 14576,
+            "residents_gain_10pct": 9951,
+            "residents_gain_20pct": 7354,
+            "residents_lose_1pct": 0,
+            "residents_lose_5pct": 0,
+            "residents_lose_10pct": 0,
+            "residents_lose_20pct": 0
+          },
+          "during_closure": {
+            "mean_before": 390088,
+            "mean_after": 391958,
+            "mean_change": 1870,
+            "mean_change_pct": 0.48,
+            "residents_gain_1pct": 128664,
+            "residents_gain_5pct": 25067,
+            "residents_gain_10pct": 11453,
+            "residents_gain_20pct": 7354,
+            "residents_lose_1pct": 0,
+            "residents_lose_5pct": 0,
+            "residents_lose_10pct": 0,
+            "residents_lose_20pct": 0
+          },
+          "share_of_closure_loss_avoided_pct": 11.0
+        }
+      }
+    },
+    "45": {
+      "u5_normal_day": {
+        "mean_before": 1152508,
+        "mean_after": 1157765,
+        "mean_change": 5257,
+        "mean_change_pct": 0.46,
+        "residents_gain_1pct": 65752,
+        "residents_gain_5pct": 15904,
+        "residents_gain_10pct": 12878,
+        "residents_gain_20pct": 7693,
+        "residents_lose_1pct": 0,
+        "residents_lose_5pct": 0,
+        "residents_lose_10pct": 0,
+        "residents_lose_20pct": 0
+      },
+      "closure_without_u5": {
+        "mean_before": 1152508,
+        "mean_after": 1093077,
+        "mean_change": -59432,
+        "mean_change_pct": -5.16,
+        "residents_gain_1pct": 0,
+        "residents_gain_5pct": 0,
+        "residents_gain_10pct": 0,
+        "residents_gain_20pct": 0,
+        "residents_lose_1pct": 1373598,
+        "residents_lose_5pct": 380041,
+        "residents_lose_10pct": 203530,
+        "residents_lose_20pct": 95623
+      },
+      "closure_with_u5": {
+        "mean_before": 1152508,
+        "mean_after": 1105904,
+        "mean_change": -46604,
+        "mean_change_pct": -4.04,
+        "residents_gain_1pct": 28391,
+        "residents_gain_5pct": 15689,
+        "residents_gain_10pct": 12878,
+        "residents_gain_20pct": 7693,
+        "residents_lose_1pct": 1202529,
+        "residents_lose_5pct": 332167,
+        "residents_lose_10pct": 183901,
+        "residents_lose_20pct": 65472
+      },
+      "u5_during_closure": {
+        "mean_before": 1093077,
+        "mean_after": 1105904,
+        "mean_change": 12827,
+        "mean_change_pct": 1.17,
+        "residents_gain_1pct": 259541,
+        "residents_gain_5pct": 70776,
+        "residents_gain_10pct": 31318,
+        "residents_gain_20pct": 11236,
+        "residents_lose_1pct": 0,
+        "residents_lose_5pct": 0,
+        "residents_lose_10pct": 0,
+        "residents_lose_20pct": 0
+      },
+      "share_of_closure_loss_avoided_pct": 21.6,
+      "sensitivity": {
+        "half_the_trains": {
+          "title": "Only every second U5 train runs to Pasing (every 10 minutes)",
+          "normal_day": {
+            "mean_before": 1152508,
+            "mean_after": 1155957,
+            "mean_change": 3449,
+            "mean_change_pct": 0.3,
+            "residents_gain_1pct": 48415,
+            "residents_gain_5pct": 15225,
+            "residents_gain_10pct": 11453,
+            "residents_gain_20pct": 4526,
+            "residents_lose_1pct": 0,
+            "residents_lose_5pct": 0,
+            "residents_lose_10pct": 0,
+            "residents_lose_20pct": 0
+          },
+          "during_closure": {
+            "mean_before": 1093077,
+            "mean_after": 1101759,
+            "mean_change": 8682,
+            "mean_change_pct": 0.79,
+            "residents_gain_1pct": 142209,
+            "residents_gain_5pct": 55805,
+            "residents_gain_10pct": 22574,
+            "residents_gain_20pct": 8387,
+            "residents_lose_1pct": 0,
+            "residents_lose_5pct": 0,
+            "residents_lose_10pct": 0,
+            "residents_lose_20pct": 0
+          },
+          "share_of_closure_loss_avoided_pct": 14.6
+        },
+        "slower_trains": {
+          "title": "Three minutes slower",
+          "normal_day": {
+            "mean_before": 1152508,
+            "mean_after": 1156133,
+            "mean_change": 3625,
+            "mean_change_pct": 0.31,
+            "residents_gain_1pct": 24940,
+            "residents_gain_5pct": 14168,
+            "residents_gain_10pct": 9746,
+            "residents_gain_20pct": 4075,
+            "residents_lose_1pct": 0,
+            "residents_lose_5pct": 0,
+            "residents_lose_10pct": 0,
+            "residents_lose_20pct": 0
+          },
+          "during_closure": {
+            "mean_before": 1093077,
+            "mean_after": 1100363,
+            "mean_change": 7287,
+            "mean_change_pct": 0.67,
+            "residents_gain_1pct": 128480,
+            "residents_gain_5pct": 18491,
+            "residents_gain_10pct": 14164,
+            "residents_gain_20pct": 7330,
+            "residents_lose_1pct": 0,
+            "residents_lose_5pct": 0,
+            "residents_lose_10pct": 0,
+            "residents_lose_20pct": 0
+          },
+          "share_of_closure_loss_avoided_pct": 12.3
+        }
+      }
+    },
+    "60": {
+      "u5_normal_day": {
+        "mean_before": 1781730,
+        "mean_after": 1783927,
+        "mean_change": 2197,
+        "mean_change_pct": 0.12,
+        "residents_gain_1pct": 28581,
+        "residents_gain_5pct": 9742,
+        "residents_gain_10pct": 3870,
+        "residents_gain_20pct": 995,
+        "residents_lose_1pct": 0,
+        "residents_lose_5pct": 0,
+        "residents_lose_10pct": 0,
+        "residents_lose_20pct": 0
+      },
+      "closure_without_u5": {
+        "mean_before": 1781730,
+        "mean_after": 1696776,
+        "mean_change": -84955,
+        "mean_change_pct": -4.77,
+        "residents_gain_1pct": 0,
+        "residents_gain_5pct": 0,
+        "residents_gain_10pct": 0,
+        "residents_gain_20pct": 0,
+        "residents_lose_1pct": 1441001,
+        "residents_lose_5pct": 410462,
+        "residents_lose_10pct": 98383,
+        "residents_lose_20pct": 6996
+      },
+      "closure_with_u5": {
+        "mean_before": 1781730,
+        "mean_after": 1714061,
+        "mean_change": -67670,
+        "mean_change_pct": -3.8,
+        "residents_gain_1pct": 26634,
+        "residents_gain_5pct": 9742,
+        "residents_gain_10pct": 3870,
+        "residents_gain_20pct": 995,
+        "residents_lose_1pct": 1378510,
+        "residents_lose_5pct": 323875,
+        "residents_lose_10pct": 75039,
+        "residents_lose_20pct": 5945
+      },
+      "u5_during_closure": {
+        "mean_before": 1696776,
+        "mean_after": 1714061,
+        "mean_change": 17285,
+        "mean_change_pct": 1.02,
+        "residents_gain_1pct": 531340,
+        "residents_gain_5pct": 34832,
+        "residents_gain_10pct": 7106,
+        "residents_gain_20pct": 995,
+        "residents_lose_1pct": 0,
+        "residents_lose_5pct": 0,
+        "residents_lose_10pct": 0,
+        "residents_lose_20pct": 0
+      },
+      "share_of_closure_loss_avoided_pct": 20.3,
+      "sensitivity": {
+        "half_the_trains": {
+          "title": "Only every second U5 train runs to Pasing (every 10 minutes)",
+          "normal_day": {
+            "mean_before": 1781730,
+            "mean_after": 1783202,
+            "mean_change": 1472,
+            "mean_change_pct": 0.08,
+            "residents_gain_1pct": 19698,
+            "residents_gain_5pct": 6182,
+            "residents_gain_10pct": 1813,
+            "residents_gain_20pct": 88,
+            "residents_lose_1pct": 0,
+            "residents_lose_5pct": 0,
+            "residents_lose_10pct": 0,
+            "residents_lose_20pct": 0
+          },
+          "during_closure": {
+            "mean_before": 1696776,
+            "mean_after": 1709079,
+            "mean_change": 12303,
+            "mean_change_pct": 0.73,
+            "residents_gain_1pct": 220523,
+            "residents_gain_5pct": 20959,
+            "residents_gain_10pct": 2867,
+            "residents_gain_20pct": 536,
+            "residents_lose_1pct": 0,
+            "residents_lose_5pct": 0,
+            "residents_lose_10pct": 0,
+            "residents_lose_20pct": 0
+          },
+          "share_of_closure_loss_avoided_pct": 14.5
+        },
+        "slower_trains": {
+          "title": "Three minutes slower",
+          "normal_day": {
+            "mean_before": 1781730,
+            "mean_after": 1783207,
+            "mean_change": 1477,
+            "mean_change_pct": 0.08,
+            "residents_gain_1pct": 15490,
+            "residents_gain_5pct": 5102,
+            "residents_gain_10pct": 2543,
+            "residents_gain_20pct": 995,
+            "residents_lose_1pct": 0,
+            "residents_lose_5pct": 0,
+            "residents_lose_10pct": 0,
+            "residents_lose_20pct": 0
+          },
+          "during_closure": {
+            "mean_before": 1696776,
+            "mean_after": 1705181,
+            "mean_change": 8405,
+            "mean_change_pct": 0.5,
+            "residents_gain_1pct": 84712,
+            "residents_gain_5pct": 9011,
+            "residents_gain_10pct": 3611,
+            "residents_gain_20pct": 995,
+            "residents_lose_1pct": 0,
+            "residents_lose_5pct": 0,
+            "residents_lose_10pct": 0,
+            "residents_lose_20pct": 0
+          },
+          "share_of_closure_loss_avoided_pct": 9.9
+        }
+      }
+    }
+  },
+  "near_new_stations": {
+    "radius_m": 800,
+    "residents": 35871,
+    "u5_normal_day": {
+      "mean_before": 1114938,
+      "mean_after": 1224472,
+      "mean_change": 109534,
+      "mean_change_pct": 9.82,
+      "residents_gain_1pct": 21334,
+      "residents_gain_5pct": 15692,
+      "residents_gain_10pct": 12878,
+      "residents_gain_20pct": 7693,
+      "residents_lose_1pct": 0,
+      "residents_lose_5pct": 0,
+      "residents_lose_10pct": 0,
+      "residents_lose_20pct": 0
+    },
+    "closure_without_u5": {
+      "mean_before": 1114938,
+      "mean_after": 1034739,
+      "mean_change": -80198,
+      "mean_change_pct": -7.19,
+      "residents_gain_1pct": 0,
+      "residents_gain_5pct": 0,
+      "residents_gain_10pct": 0,
+      "residents_gain_20pct": 0,
+      "residents_lose_1pct": 27757,
+      "residents_lose_5pct": 22912,
+      "residents_lose_10pct": 8698,
+      "residents_lose_20pct": 0
+    },
+    "u5_during_closure": {
+      "mean_before": 1034739,
+      "mean_after": 1186678,
+      "mean_change": 151938,
+      "mean_change_pct": 14.68,
+      "residents_gain_1pct": 33914,
+      "residents_gain_5pct": 23091,
+      "residents_gain_10pct": 17356,
+      "residents_gain_20pct": 10251,
+      "residents_lose_1pct": 0,
+      "residents_lose_5pct": 0,
+      "residents_lose_10pct": 0,
+      "residents_lose_20pct": 0
+    }
+  },
+  "fifths_by_access_today": [
+    {
+      "group": 1,
+      "today": 667143,
+      "u5_normal_day": 7531,
+      "closure": -52405,
+      "u5_during_closure": 12371
+    },
+    {
+      "group": 2,
+      "today": 981060,
+      "u5_normal_day": 8414,
+      "closure": -50787,
+      "u5_during_closure": 13443
+    },
+    {
+      "group": 3,
+      "today": 1190191,
+      "u5_normal_day": 6301,
+      "closure": -51298,
+      "u5_during_closure": 13156
+    },
+    {
+      "group": 4,
+      "today": 1369075,
+      "u5_normal_day": 3013,
+      "closure": -54137,
+      "u5_during_closure": 11337
+    },
+    {
+      "group": 5,
+      "today": 1554793,
+      "u5_normal_day": 1025,
+      "closure": -88533,
+      "u5_during_closure": 13829
+    }
+  ]
+}

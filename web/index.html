@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23a86400'/%3E%3Cpath d='M7 22 14 12h11' stroke='white' stroke-width='4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<title>Who gains from the U5 to Pasing?</title>
+<meta name="description" content="A model of public transport access in Munich: the U5 extension to Pasing on a normal day and when the S-Bahn trunk line is closed.">
+<style>
+:root {
+  --page: #f7f7f5; --card: #ffffff; --ink: #191919; --soft: #5c5c5a; --line: #dededa; --u5: #a86400; --none: #ececea;
+  --g1: #cce3fd; --g2: #84b9f3; --g3: #338ced; --g4: #1b64be; --g5: #0e3d7e;
+  --l1: #fbd9d6; --l2: #f3a39d; --l3: #e4645f; --l4: #bf3437; --l5: #7d1a20;
+  --rail: #6f6f6b; --tram: #b9b9b5; --city: #3c3c3a; --focus: #1b64be;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark; --page: #121212; --card: #191919; --ink: #efefef; --soft: #a6a6a3; --line: #333331; --u5: #f0a63c; --none: #2b2b2a;
+    --g1: #173a63; --g2: #1b5597; --g3: #2370cd; --g4: #519ced; --g5: #b6d5f8;
+    --l1: #4b2221; --l2: #7f2b2a; --l3: #b9403d; --l4: #ea7770; --l5: #fbcfca;
+    --rail: #8d8d89; --tram: #4f4f4c; --city: #c9c9c5; --focus: #84b9f3;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark; --page: #121212; --card: #191919; --ink: #efefef; --soft: #a6a6a3; --line: #333331; --u5: #f0a63c; --none: #2b2b2a;
+  --g1: #173a63; --g2: #1b5597; --g3: #2370cd; --g4: #519ced; --g5: #b6d5f8;
+  --l1: #4b2221; --l2: #7f2b2a; --l3: #b9403d; --l4: #ea7770; --l5: #fbcfca;
+  --rail: #8d8d89; --tram: #4f4f4c; --city: #c9c9c5; --focus: #84b9f3;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.55 "Helvetica Neue", Helvetica, Arial, sans-serif; }
+main { max-width: 1120px; margin: 0 auto; padding: 36px 20px 64px; }
+h1 { font-size: clamp(28px, 5vw, 46px); line-height: 1.08; letter-spacing: -0.02em; margin: 0 0 14px; max-width: 19ch; text-wrap: balance; }
+h2 { font-size: 22px; line-height: 1.25; letter-spacing: -0.01em; margin: 0 0 10px; text-wrap: balance; }
+p { margin: 0 0 12px; max-width: 66ch; }
+a { color: inherit; text-underline-offset: 3px; }
+.lead { font-size: 18px; color: var(--soft); max-width: 62ch; }
+.badge { display: inline-block; background: var(--u5); color: var(--card); font-weight: 700; border-radius: 4px; padding: 0 7px; }
+section { margin-top: 48px; }
+
+.controls { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; margin: 28px 0 12px; }
+.seg { display: flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 8px; background: var(--card); padding: 3px; gap: 2px; }
+.seg button { font: inherit; font-size: 15px; color: var(--ink); background: none; border: 0; border-radius: 6px; padding: 8px 12px; cursor: pointer; min-height: 40px; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--card); }
+button:focus-visible, a:focus-visible, summary:focus-visible, canvas:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+.map { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+canvas { display: block; width: 100%; height: min(68vh, 620px); touch-action: pan-y; cursor: crosshair; }
+.zoom { position: absolute; right: 10px; top: 10px; display: grid; gap: 6px; }
+.zoom button { width: 40px; height: 40px; font-family: inherit; font-size: 20px; font-weight: 700; line-height: 1; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+.tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--card); border-radius: 8px; padding: 9px 12px; font-size: 14px; line-height: 1.4; width: 226px; visibility: hidden; }
+.tip b { font-variant-numeric: tabular-nums; }
+.under { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; align-items: baseline; margin-top: 10px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14px; color: var(--soft); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+.legend i { width: 16px; height: 12px; border-radius: 2px; display: inline-block; }
+#say { font-size: 17px; margin: 0; }
+
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 28px; }
+.facts strong { display: block; font-size: 34px; line-height: 1.1; letter-spacing: -0.02em; margin-bottom: 6px; }
+.facts p { color: var(--soft); font-size: 15.5px; }
+
+.bars { display: grid; gap: 12px; margin: 18px 0 6px; max-width: 760px; }
+.row { display: grid; grid-template-columns: 170px 1fr; gap: 14px; align-items: center; font-size: 15px; }
+.pair { display: grid; gap: 2px; }
+.bar { display: flex; align-items: center; gap: 8px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.bar i { display: block; height: 14px; border-radius: 0 4px 4px 0; min-width: 2px; }
+.a { background: var(--g2); } .b { background: var(--g4); }
+.wide { overflow-x: auto; }
+table { border-collapse: collapse; font-size: 15px; min-width: 560px; width: 100%; max-width: 820px; }
+th, td { text-align: right; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+th:first-child, td:first-child { text-align: left; }
+th { font-weight: 600; color: var(--soft); font-size: 14px; vertical-align: bottom; }
+ul { padding-left: 20px; max-width: 68ch; margin: 0; } li { margin-bottom: 8px; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 36px; }
+footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 14px; color: var(--soft); }
+footer p { max-width: 90ch; }
+@media (max-width: 560px) { main { padding-top: 24px; } .row { grid-template-columns: 1fr; gap: 4px; } .seg button { padding: 8px 10px; } canvas { height: 56vh; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Who gains from the <span class="badge">U5</span> to Pasing?</h1>
+  <p class="lead">Munich is extending the U5 by 3.8 km from Laimer Platz to Pasing. This model measures how many people each part of the city can reach by public transport, today and with the extension, on a normal day and when the S-Bahn trunk line is closed.</p>
+
+  <div class="controls">
+    <div class="seg" role="group" aria-label="Map shows" id="views"></div>
+    <div class="seg" role="group" aria-label="Time limit" id="limits"></div>
+  </div>
+  <div class="map">
+    <canvas id="map" tabindex="0" role="img" aria-label="Map of Munich. The numbers behind it are in the tables below."></canvas>
+    <div class="zoom"><button id="in" aria-label="Zoom in">+</button><button id="out" aria-label="Zoom out">−</button></div>
+    <div class="tip" id="tip"></div>
+  </div>
+  <div class="under"><p id="say" aria-live="polite"></p><div class="legend" id="legend"></div></div>
+
+  <section>
+    <h2>What the model shows</h2>
+    <div class="facts" id="facts"></div>
+  </section>
+
+  <section>
+    <h2>Areas with weaker access today gain more on a normal day</h2>
+    <p>City residents in five equal groups, by how many people they can reach within 45 minutes today. Bars show how many more people the U5 extension puts in reach.</p>
+    <div class="legend"><span><i class="a"></i>Normal day</span><span><i class="b"></i>During a trunk line closure</span></div>
+    <div class="bars" id="bars"></div>
+  </section>
+
+  <section>
+    <h2>How sure is this?</h2>
+    <p>The benefit depends on how often and how fast the U5 runs to Pasing. The table shows the average change per city resident, in people within 45 minutes.</p>
+    <div class="wide"><table id="sens"></table></div>
+  </section>
+
+  <section class="cols">
+    <div>
+      <h2>How it works</h2>
+      <ul>
+        <li>The published timetable for Wednesday 13 January 2027 gives every departure by U-Bahn, S-Bahn, tram, bus and regional train.</li>
+        <li>For each 200 m square with residents, a connection scan finds the fastest door-to-door trips: walk, wait, ride, change, walk.</li>
+        <li>This is repeated every 5 minutes from 07:30 to 08:25 and averaged, so waiting counts.</li>
+        <li>Census data gives the number of residents within reach. Only Munich and its inner suburbs count, 2.3 million people in total.</li>
+        <li>A second, separately written algorithm gives the same results on a sample of the real network.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>What it leaves out</h2>
+      <ul>
+        <li><b>Crowding.</b> During a closure the U5 would be very full. The model assumes everyone fits.</li>
+        <li><b>Replacement buses.</b> None are included in the closure, so it is a worst case.</li>
+        <li><b>New bus routes.</b> Buses and trams stay as they are today.</li>
+        <li><b>Jobs.</b> The measure counts residents, because I found no open data on jobs at this detail.</li>
+        <li><b>Works at Laim.</b> The January 2027 timetable already contains construction changes: most S-Bahn trains from Pasing towards the centre skip Laim.</li>
+        <li><b>Delays and stairs.</b> Trains run on time, and the walk down to platforms is not counted.</li>
+        <li><b>Assumed values.</b> The 7-minute run from Laimer Platz to Pasing and the exact station positions are estimates based on the city's plans.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    <p>A project by Saheel Khirodkar, M.Sc. Transportation Systems, TU Munich. Code, data and tests: <a href="https://github.com/Saheelism/munich-transit-scenarios">github.com/Saheelism/munich-transit-scenarios</a>. Independent student project, not affiliated with MVV, MVG or the City of Munich.</p>
+    <p>Timetable: Münchner Verkehrs- und Tarifverbund GmbH (MVV), CC BY 4.0, <span id="date"></span>. Population: © Statistisches Bundesamt (Destatis), Zensus 2022, own processing. City boundary: © OpenStreetMap contributors, ODbL.</p>
+  </footer>
+</main>
+<script>
+const VIEWS = [
+  { id: 'gain', label: 'U5, normal day', a: 'today', b: 'u5', ramp: 'g', key: 'u5_normal_day' },
+  { id: 'loss', label: 'Trunk line closed', a: 'today', b: 'closed', ramp: 'l', key: 'closure_without_u5' },
+  { id: 'save', label: 'U5 during the closure', a: 'closed', b: 'closed_u5', ramp: 'g', key: 'u5_during_closure' },
+  { id: 'now', label: 'Access today', a: null, b: 'today', ramp: 'g' },
+];
+const CHANGE = [1, 10, 25, 50, 100], LEVEL = [100, 400, 800, 1200, 1600]; // thousand residents
+const $ = (id) => document.getElementById(id);
+const nf = new Intl.NumberFormat('en-GB');
+const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const near = (n, to) => nf.format(Math.round(n / to) * to);
+let D, S = { view: 'save', limit: 1 }, cam, cells = new Map(), hover = -1;
+
+(async () => { D = window.DATA || await (await fetch('web.json')).json(); start(); })()
+  .catch(() => { $('say').textContent = 'The map data could not be loaded. Please reload the page.'; });
+
+function xy(lat, lon) {
+  const u = lon - 11.55, v = lat - 48.14, m = [1, u, v, u * u, u * v, v * v];
+  return D.fit.map((f) => f.reduce((s, c, i) => s + c * m[i], 0));
+}
+function start() {
+  D.zones.x.forEach((x, i) => cells.set(x * 1e6 + D.zones.y[i], i));
+  D.cityXY = D.city.map((p) => xy(...p));
+  D.lineXY = Object.fromEntries(Object.entries(D.lines).map(([k, v]) => [k, v.map((s) => [xy(s[0], s[1]), xy(s[2], s[3])])]));
+  D.stopXY = D.stations.map((s) => xy(s[1], s[2]));
+  D.endXY = xy(...D.terminus);
+  const xs = D.cityXY.map((p) => p[0]), ys = D.cityXY.map((p) => p[1]);
+  D.box = [Math.min(...xs) - 1500, Math.min(...ys) - 400, Math.max(...xs) + 400, Math.max(...ys) + 400];
+  buttons($('views'), VIEWS.map((v) => [v.id, v.label]), 'view');
+  buttons($('limits'), D.budgets.map((b, i) => [i, `${b} min`]), 'limit');
+  $('date').textContent = `downloaded ${D.source[0].match(/downloaded (\S+)/)?.[1] || ''}`;
+  facts(); bars(); sens(); resize();
+  new ResizeObserver(resize).observe($('map'));
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', paint);
+  new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  controls();
+}
+function buttons(el, items, key) {
+  el.innerHTML = '';
+  for (const [v, label] of items) {
+    const b = document.createElement('button');
+    b.textContent = label; b.setAttribute('aria-pressed', String(S[key] === v));
+    b.onclick = () => { S[key] = v; [...el.children].forEach((c) => c.setAttribute('aria-pressed', String(c === b))); hide(); paint(); };
+    el.append(b);
+  }
+}
+
+// ---------- map ----------
+function resize() {
+  const c = $('map'), r = c.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+  if (!r.width) return;
+  c.width = r.width * dpr; c.height = r.height * dpr;
+  const [x0, y0, x1, y1] = D.box, fit = Math.min(r.width / (x1 - x0), r.height / (y1 - y0));
+  if (!cam) cam = { x: (x0 + x1) / 2, y: (y0 + y1) / 2, k: 1 };
+  Object.assign(cam, { fit, w: r.width, h: r.height, dpr });
+  paint();
+}
+const scale = () => cam.fit * cam.k;
+const px = (p) => [(p[0] - cam.x) * scale() + cam.w / 2, cam.h / 2 - (p[1] - cam.y) * scale()];
+const back = (a, b) => [(a - cam.w / 2) / scale() + cam.x, (cam.h / 2 - b) / scale() + cam.y];
+const view = () => VIEWS.find((v) => v.id === S.view);
+function value(i, v = view()) {
+  const R = D.zones.reach, b = R[v.b][S.limit][i];
+  return (v.a ? Math.abs(b - R[v.a][S.limit][i]) : b) / 10;
+}
+function paint() {
+  if (!cam) return;
+  const g = $('map').getContext('2d'), v = view(), steps = v.a ? CHANGE : LEVEL;
+  const col = [css('--none'), ...[1, 2, 3, 4, 5].map((n) => css(`--${v.ramp}${n}`))];
+  g.setTransform(cam.dpr, 0, 0, cam.dpr, 0, 0);
+  g.fillStyle = css('--card'); g.fillRect(0, 0, cam.w, cam.h);
+  const by = col.map(() => []);
+  for (let i = 0; i < D.zones.x.length; i++) { const t = value(i); let k = 0; while (k < 5 && t >= steps[k]) k++; by[k].push(i); }
+  by.forEach((list, k) => {
+    g.fillStyle = col[k];
+    for (const i of list) {
+      const X = D.zones.x[i] * 200, Y = D.zones.y[i] * 200, [a, b] = px([X, Y + 200]), [c, d] = px([X + 200, Y]);
+      if (c < 0 || a > cam.w || d < 0 || b > cam.h) continue;
+      const l = Math.floor(a), t = Math.floor(b);
+      g.fillRect(l, t, Math.floor(c) - l, Math.floor(d) - t);
+    }
+  });
+  g.lineCap = g.lineJoin = 'round';
+  const seg = (list, color, w) => { g.strokeStyle = color; g.lineWidth = w; g.beginPath(); for (const [p, q] of list) { g.moveTo(...px(p)); g.lineTo(...px(q)); } g.stroke(); };
+  const z = Math.sqrt(cam.k);
+  seg(D.lineXY.T, css('--tram'), 0.7 * z); seg(D.lineXY.S, css('--rail'), 1.1 * z); seg(D.lineXY.U, css('--rail'), 1.1 * z);
+  g.strokeStyle = css('--city'); g.lineWidth = 1.2; g.beginPath(); D.cityXY.forEach((p, i) => (i ? g.lineTo(...px(p)) : g.moveTo(...px(p)))); g.stroke();
+  const planned = v.id === 'gain' || v.id === 'save';
+  g.setLineDash(planned ? [] : [5, 6]);
+  g.strokeStyle = css('--u5'); g.lineWidth = 4; g.beginPath(); [D.endXY, ...D.stopXY].forEach((p, i) => (i ? g.lineTo(...px(p)) : g.moveTo(...px(p)))); g.stroke();
+  g.setLineDash([]);
+  g.font = '600 13px "Helvetica Neue", Helvetica, Arial, sans-serif'; g.textBaseline = 'middle';
+  D.stopXY.forEach((p, i) => {
+    const [a, b] = px(p);
+    g.beginPath(); g.arc(a, b, 5, 0, 7); g.fillStyle = css('--card'); g.fill(); g.lineWidth = 2.5; g.strokeStyle = css('--u5'); g.stroke();
+    if (cam.k < 2.2 && i !== 2) return; // room for one label only
+    const right = i === 0, text = D.stations[i][0], w = g.measureText(text).width, X = right ? a + 11 : a - 11 - w, Y = right ? b + 14 : b - (i === 2 ? 14 : -14);
+    g.lineWidth = 4; g.strokeStyle = css('--card'); g.strokeText(text, X, Y); g.fillStyle = css('--ink'); g.fillText(text, X, Y);
+  });
+  if (hover >= 0) { const [a, b] = px([D.zones.x[hover] * 200, D.zones.y[hover] * 200 + 200]), s = 200 * scale(); g.strokeStyle = css('--ink'); g.lineWidth = 2; g.strokeRect(a - 1, b - 1, s + 2, s + 2); }
+  legend(col, steps, v); say(v);
+}
+function legend(col, steps, v) {
+  const names = [`under ${nf.format(steps[0])}`, ...steps.slice(1).map((s, i) => `${nf.format(steps[i])}–${nf.format(s)}`), `over ${nf.format(steps[4])}`];
+  const title = v.a ? (v.ramp === 'l' ? 'Fewer' : 'More') + ' people in reach, thousands:' : 'People in reach, thousands:';
+  $('legend').innerHTML = `<span>${title}</span>` + names.map((n, i) => `<span><i style="background:${col[i]}"></i>${n}</span>`).join('');
+}
+function say(v) {
+  const b = D.budgets[S.limit], B = D.summary.budgets[b];
+  if (!v.a) { $('say').textContent = `Today the average city resident can reach ${near(B.u5_normal_day.mean_before, 10000)} people within ${b} minutes.`; return; }
+  const c = B[v.key], n = near(Math.abs(c.mean_change), 100), p = Math.abs(c.mean_change_pct).toFixed(1);
+  $('say').textContent = v.id === 'loss' ? `City residents lose ${n} people within ${b} minutes on average (${p}%).`
+    : `City residents gain ${n} people within ${b} minutes on average (${p}%)${v.id === 'save' ? ', compared with a closure without the extension' : ''}.`;
+}
+function hide() { hover = -1; $('tip').style.visibility = 'hidden'; }
+function show(ex, ey) {
+  const p = back(ex, ey), i = cells.get(Math.floor(p[0] / 200) * 1e6 + Math.floor(p[1] / 200)), t = $('tip');
+  if (i === undefined) { if (hover >= 0) { hide(); paint(); } return; }
+  if (i !== hover) { hover = i; paint(); }
+  const v = view(), R = D.zones.reach, k = (id) => near(R[id][S.limit][i] * 100, 1000), b = D.budgets[S.limit];
+  const rows = v.a ? { gain: ['Today', 'With the U5'], loss: ['Today', 'Trunk line closed'], save: ['Closed, without U5', 'Closed, with U5'] }[v.id] : [null, 'Today'];
+  t.innerHTML = `${nf.format(D.zones.pop[i])} residents live here<br>People within ${b} min:<br>` + (v.a ? `${rows[0]}: <b>${k(v.a)}</b><br>` : '') + `${rows[1]}: <b>${k(v.b)}</b>`;
+  t.style.left = `${Math.max(6, Math.min(cam.w - 232, ex + 14))}px`;
+  t.style.top = `${ey + 120 > cam.h ? ey - 108 : ey + 14}px`;
+  t.style.visibility = 'visible';
+}
+function zoom(f, ax = cam.w / 2, ay = cam.h / 2) {
+  const p = back(ax, ay); cam.k = Math.max(0.7, Math.min(12, cam.k * f));
+  const q = back(ax, ay); cam.x += p[0] - q[0]; cam.y += p[1] - q[1]; hide(); paint();
+}
+function controls() {
+  const c = $('map'), at = (e) => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  const down = new Map(); let moved = 0, gap = 0;
+  c.addEventListener('pointerdown', (e) => { down.set(e.pointerId, at(e)); moved = 0; gap = 0; c.setPointerCapture(e.pointerId); });
+  c.addEventListener('pointermove', (e) => {
+    const p = at(e);
+    if (!down.has(e.pointerId)) { show(...p); return; }
+    const o = down.get(e.pointerId); down.set(e.pointerId, p);
+    if (down.size === 2) {
+      const [a, b] = [...down.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+      if (gap) zoom(d / gap, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); gap = d; moved = 99; return;
+    }
+    moved += Math.hypot(p[0] - o[0], p[1] - o[1]);
+    if (moved > 5) { cam.x -= (p[0] - o[0]) / scale(); cam.y += (p[1] - o[1]) / scale(); hide(); paint(); }
+  });
+  const up = (e) => { if (down.delete(e.pointerId) && moved <= 5 && e.type === 'pointerup') show(...at(e)); gap = 0; };
+  c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
+  c.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { hide(); paint(); } });
+  c.addEventListener('wheel', (e) => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); zoom(e.deltaY < 0 ? 1.2 : 1 / 1.2, ...at(e)); }, { passive: false });
+  c.addEventListener('keydown', (e) => {
+    const s = 60 / scale(), m = { ArrowLeft: [-s, 0], ArrowRight: [s, 0], ArrowUp: [0, s], ArrowDown: [0, -s] }[e.key];
+    if (m) { e.preventDefault(); cam.x += m[0]; cam.y += m[1]; hide(); paint(); } else if (e.key === '+' || e.key === '=') zoom(1.4); else if (e.key === '-') zoom(1 / 1.4);
+  });
+  $('in').onclick = () => zoom(1.5); $('out').onclick = () => zoom(1 / 1.5);
+}
+
+// ---------- text and tables, always filled from the results file ----------
+function facts() {
+  const s = D.summary, B = s.budgets[s.main_budget], n = s.near_new_stations;
+  const shares = [B.share_of_closure_loss_avoided_pct, ...Object.values(B.sensitivity).map((x) => x.share_of_closure_loss_avoided_pct)].map(Math.round);
+  const times = B.u5_during_closure.mean_change / B.u5_normal_day.mean_change;
+  $('facts').innerHTML = [
+    [`+${Math.round(n.u5_normal_day.mean_change_pct)}% nearby`, `The ${near(n.residents, 1000)} people living within ${n.radius_m} m of the new stations gain ${near(n.u5_normal_day.mean_change, 1000)} people in reach on average. Across the whole city the gain is only ${B.u5_normal_day.mean_change_pct.toFixed(1)}%.`],
+    [`${times.toFixed(1)} times the value`, `When the S-Bahn trunk line is closed, the extension brings ${near(B.u5_during_closure.mean_change, 100)} people per resident into reach, compared with ${near(B.u5_normal_day.mean_change, 100)} on a normal day.`],
+    [`${Math.min(...shares)}–${Math.max(...shares)}% recovered`, `A closure costs the average resident ${near(-B.closure_without_u5.mean_change, 1000)} people in reach. The extension makes up this share of the loss, depending on how often and how fast it runs.`],
+  ].map(([a, b]) => `<div><strong>${a}</strong><p>${b}</p></div>`).join('');
+}
+function bars() {
+  const f = D.summary.fifths_by_access_today, max = Math.max(...f.map((x) => Math.max(x.u5_normal_day, x.u5_during_closure)));
+  const names = ['Weakest access', 'Second', 'Middle', 'Fourth', 'Best access'];
+  $('bars').innerHTML = f.map((x, i) => `<div class="row"><div>${names[i]}</div><div class="pair">${[['a', x.u5_normal_day], ['b', x.u5_during_closure]].map(([c, v]) => `<div class="bar"><i class="${c}" style="width:${(v / max) * 78}%"></i>${near(v, 100)}</div>`).join('')}</div></div>`).join('');
+}
+function sens() {
+  const B = D.summary.budgets[D.summary.main_budget];
+  const row = (t, a, b, s) => `<tr><td>${t}</td><td>+${near(a.mean_change, 100)}</td><td>+${near(b.mean_change, 100)}</td><td>${Math.round(s)}%</td></tr>`;
+  $('sens').innerHTML = '<thead><tr><th>U5 to Pasing</th><th>Normal day</th><th>During a closure</th><th>Closure loss made up</th></tr></thead><tbody>'
+    + row('Every 5 minutes, 7-minute run (main case)', B.u5_normal_day, B.u5_during_closure, B.share_of_closure_loss_avoided_pct)
+    + Object.values(B.sensitivity).map((x) => row(x.title, x.normal_day, x.during_closure, x.share_of_closure_loss_avoided_pct)).join('') + '</tbody>';
+}
+</script>
+</body>
+</html>
