@@ -1,0 +1,3 @@
+timetable: MVV GTFS, service day 20270113, downloaded 2026-12-29
+"Münchner VerkehrsVerbund (MVV)","https://www.mvv-auskunft.de","DE","20261214","20270331","20261222"
+population: Zensus 2022 (15 May 2022)
