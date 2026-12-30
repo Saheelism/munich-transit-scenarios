@@ -123,3 +123,23 @@ def test_zones_keep_everyone():
 
 def test_route_types():
     assert [mode_of(t) for t in ("1", "402", "0", "900", "109", "2", "3", "700")] == list("UUTTRRBB")
+
+
+def test_travel_times_by_hand(line):
+    z = zones_at(line, [0, 1, 2], [100, 10, 1])
+    t = access.travel_times(line, z, np.array([0]), access.Window(450, 451, 5))
+    assert t[0].tolist() == [0, 15, 25]  # leaving A at 07:30: wait 5 minutes, then 10 or 20 on the train
+
+
+def test_minutes_saved_by_hand(line):
+    fast = Network(line.stops, conn([(455, 460, 0, 1, 0, "S1", "R"), (460, 465, 1, 2, 0, "S1", "R")]))  # B 5 and C 10 minutes earlier
+    z = zones_at(line, [0, 1, 2], [100, 10, 40])
+    r = access.minutes_saved([(line, fast)], z, [13.0], access.Window(450, 451, 5))
+    b, c = 10 * np.exp(-15 / 13), 40 * np.exp(-25 / 13)
+    assert r["saved"][0, 0, 0] == pytest.approx((5 * b + 10 * c) / (b + c), abs=1e-4)
+    assert r["mean_time"][0, 0] == pytest.approx((15 * b + 25 * c) / (b + c), abs=1e-4)
+
+
+def test_no_change_saves_nothing(line):
+    z = zones_at(line, [0, 1, 2], [100, 10, 40])
+    assert not access.minutes_saved([(line, line)], z, [8.0, 13.0], access.Window(450, 451, 5))["saved"].any()

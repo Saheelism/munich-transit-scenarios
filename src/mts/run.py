@@ -64,6 +64,23 @@ def summarise(z: pd.DataFrame, res: dict, cfg: dict) -> dict:
     return out
 
 
+def time_summary(z: pd.DataFrame, r: dict, cfg: dict) -> dict:
+    """Hours saved per working day and their value. Pairs in r: U5 on a normal day, U5 during the closure."""
+    c = cfg["time_savings"]
+    pop, city = z["pop"].to_numpy(float), (z.city == 1).to_numpy()
+    d = np.min([np.linalg.norm(to_xy(z.lat, z.lon) - to_xy([s["lat"]], [s["lon"]]), axis=1) for s in cfg["u5"]["stations"]], axis=0)
+    m = city & (d <= NEAR_M)
+    hours = lambda k, j: float((pop * r["saved"][k, j]).sum() * c["trips_per_day"] / 60)
+    million = lambda h: round(h * c["days_per_year"] * c["eur_per_hour"] / 1e6, 2)
+    versions = [{"spread": s, "main": s == c["main_spread"], "trip_minutes": round(mean(r["mean_time"][j], pop), 1), "hours_normal": round(hours(0, j)),
+                 "hours_closure": round(hours(1, j)), "million_year": million(hours(0, j))} for j, s in enumerate(c["spreads"])]
+    j = c["spreads"].index(c["main_spread"])
+    v = versions[j]
+    return {"trips": c["trips_per_day"], "eur_per_hour": c["eur_per_hour"], "days": c["days_per_year"], "city_seconds": round(60 * mean(r["saved"][0, j][city], pop[city])),
+            "near_minutes": round(mean(r["saved"][0, j][m], pop[m]), 2), "near_share_of_hours": round(float((pop * r["saved"][0, j])[m].sum() / (pop * r["saved"][0, j]).sum()), 3),
+            "hours_day": v["hours_normal"], "closure_ratio": round(v["hours_closure"] / v["hours_normal"], 2), "million_year": v["million_year"], "versions": versions}
+
+
 def line_shapes(net: Network) -> dict[str, list]:
     """U-Bahn, S-Bahn and tram lines as station pairs, for drawing."""
     c = net.conn
@@ -109,17 +126,24 @@ def run(config: Path, data: Path, out: Path) -> None:
         print(f"{name}: {'; '.join(net.notes) or 'timetable as published'}")
     out.mkdir(parents=True, exist_ok=True)
     summary = summarise(z, res, cfg)
+    n = {k: scenarios.apply(base, sc["steps"]) for k, sc in cfg["scenarios"].items()}
+    times = access.minutes_saved([(n["today"], n["u5"]), (n["closed"], n["closed_u5"])], z, cfg["time_savings"]["spreads"], access.Window(**cfg["window"]))
+    summary["minutes"] = time_summary(z, times, cfg)
+    print("time savings:", json.dumps(summary["minutes"], indent=1))
     (out / "summary.json").write_text(json.dumps(summary, indent=2))
     table = z.copy()
     for name, v in res.items():
         for i, b in enumerate(cfg["budgets"]):
             table[f"{name}_{b}"] = v[:, i].round().astype(int)
+    main = cfg["time_savings"]["spreads"].index(cfg["time_savings"]["main_spread"])
+    table["minutes_saved"], table["minutes_saved_closed"] = times["saved"][0, main].round(2), times["saved"][1, main].round(2)
     table.round({"lat": 5, "lon": 5}).to_csv(out / "zones.csv.gz", index=False)
 
     web = {"summary": summary, "city": [[b, a] for a, b in json.loads((data / "city.json").read_text())], "lines": line_shapes(base),
            "stations": [[s["name"].replace(" (U)", ""), s["lat"], s["lon"]] for s in cfg["u5"]["stations"]], "terminus": [48.13547, 11.50192],
            "budgets": cfg["budgets"], "fit": grid_fit(cells), "source": (data / "SOURCE.txt").read_text().splitlines(),
            "zones": {"x": (z.x // 200).tolist(), "y": (z.y // 200).tolist(), "pop": z["pop"].tolist(), "city": z.city.tolist(),
+                     "minutes": [(times["saved"][k, main] * 10).round().astype(int).tolist() for k in (0, 1)],
                      "reach": {k: [(res[k][:, i] / 100).round().astype(int).tolist() for i in range(len(cfg["budgets"]))] for k in cfg["scenarios"]}}}
     (out / "web.json").write_text(json.dumps(web, separators=(",", ":"), ensure_ascii=False))
     from .figures import draw

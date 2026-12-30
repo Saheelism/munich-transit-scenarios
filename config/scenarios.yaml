@@ -43,3 +43,8 @@ sensitivity:
           - { name: Baumschule Laim, lat: 48.1356, lon: 11.4862, minutes: 3.0 }
           - { name: Am Knie (U), lat: 48.1446, lon: 11.4714, minutes: 3.5 }
           - { name: Pasing (U), lat: 48.1490, lon: 11.4620, minutes: 2.5 }
+
+# Travel time savings. Trips per day: 3.4 trips per person on a working day, 24 % of them by public transport (city survey SrV 2023).
+# Value and days per year: German standard appraisal (Standardisierte Bewertung 2016+): 7.10 euros per hour, 300 days.
+# spreads: how far people are willing to travel (see access.minutes_saved). Not known from open data, so three versions are shown.
+time_savings: { trips_per_day: 0.816, eur_per_hour: 7.1, days_per_year: 300, spreads: [8, 13, 17], main_spread: 13 }

@@ -460,5 +460,42 @@
       "closure": -88533,
       "u5_during_closure": 13829
     }
-  ]
+  ],
+  "minutes": {
+    "trips": 0.816,
+    "eur_per_hour": 7.1,
+    "days": 300,
+    "city_seconds": 4,
+    "near_minutes": 1.46,
+    "near_share_of_hours": 0.433,
+    "hours_day": 1647,
+    "closure_ratio": 3.64,
+    "million_year": 3.51,
+    "versions": [
+      {
+        "spread": 8,
+        "main": false,
+        "trip_minutes": 31.5,
+        "hours_normal": 1183,
+        "hours_closure": 3363,
+        "million_year": 2.52
+      },
+      {
+        "spread": 13,
+        "main": true,
+        "trip_minutes": 39.0,
+        "hours_normal": 1647,
+        "hours_closure": 5992,
+        "million_year": 3.51
+      },
+      {
+        "spread": 17,
+        "main": false,
+        "trip_minutes": 42.1,
+        "hours_normal": 1798,
+        "hours_closure": 7249,
+        "million_year": 3.83
+      }
+    ]
+  }
 }

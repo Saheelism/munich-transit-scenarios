@@ -6,6 +6,14 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23a86400'/%3E%3Cpath d='M7 22 14 12h11' stroke='white' stroke-width='4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <title>Who gains from the U5 to Pasing?</title>
 <meta name="description" content="A model of public transport access in Munich: the U5 extension to Pasing on a normal day and when the S-Bahn trunk line is closed.">
+<meta property="og:title" content="Who gains from the U5 to Pasing?">
+<meta property="og:description" content="Travel time and access in Munich with the U5 extension, on a normal day and when the S-Bahn trunk line is closed. English and German.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://saheelism.github.io/munich-transit-scenarios/">
+<meta property="og:image" content="https://saheelism.github.io/munich-transit-scenarios/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 :root {
   --page: #f7f7f5; --card: #ffffff; --ink: #191919; --soft: #5c5c5a; --line: #dededa; --u5: #a86400; --none: #ececea;
@@ -39,6 +47,9 @@ a { color: inherit; text-underline-offset: 3px; }
 section { margin-top: 48px; }
 
 .controls { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; margin: 28px 0 12px; }
+.top { display: flex; justify-content: flex-end; margin-bottom: 8px; } #lang { font: inherit; font-size: 15px; min-height: 40px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); cursor: pointer; }
+.points { margin: 0; padding: 0; list-style: none; counter-reset: p; display: grid; gap: 14px; max-width: 760px; } .points li { counter-increment: p; display: grid; grid-template-columns: 34px 1fr; margin: 0; } .points li::before { content: counter(p); font-weight: 700; font-size: 22px; line-height: 1.25; color: var(--u5); } .points b { font-size: 18px; line-height: 1.35; display: block; } .points span { color: var(--soft); }
+em { font-style: normal; } .note { color: var(--soft); font-size: 15px; margin-top: 12px; }
 .seg { display: flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 8px; background: var(--card); padding: 3px; gap: 2px; }
 .seg button { font: inherit; font-size: 15px; color: var(--ink); background: none; border: 0; border-radius: 6px; padding: 8px 12px; cursor: pointer; min-height: 40px; }
 .seg button[aria-pressed="true"] { background: var(--ink); color: var(--card); }
@@ -80,84 +91,113 @@ footer p { max-width: 90ch; }
 </head>
 <body>
 <main>
-  <h1>Who gains from the <span class="badge">U5</span> to Pasing?</h1>
-  <p class="lead">Munich is extending the U5 by 3.8 km from Laimer Platz to Pasing. This model measures how many people each part of the city can reach by public transport, today and with the extension, on a normal day and when the S-Bahn trunk line is closed.</p>
+  <div class="top"><button id="lang" type="button" lang="de">Deutsch</button></div>
+  <h1 data-de="Wem nützt die <span class=&quot;badge&quot;>U5</span> nach Pasing?">Who gains from the <span class="badge">U5</span> to Pasing?</h1>
+  <p class="lead" data-de="München verlängert die U5 um 3,8 km vom Laimer Platz nach Pasing. Dieses Modell berechnet, wie viele Menschen jeder Teil der Stadt mit dem ÖPNV erreicht und wie viel Zeit Fahrten sparen: heute und mit der Verlängerung, an einem normalen Tag und bei gesperrter S-Bahn-Stammstrecke.">Munich is extending the U5 by 3.8 km from Laimer Platz to Pasing. This model calculates how many people each part of the city can reach by public transport and how much time trips save, today and with the extension, on a normal day and when the S-Bahn trunk line is closed.</p>
 
   <div class="controls">
-    <div class="seg" role="group" aria-label="Map shows" id="views"></div>
-    <div class="seg" role="group" aria-label="Time limit" id="limits"></div>
+    <div class="seg" role="group" aria-label="Map shows" data-de-label="Karte zeigt" id="views"></div>
+    <div class="seg" role="group" aria-label="Time limit" data-de-label="Zeitgrenze" id="limits"></div>
   </div>
   <div class="map">
-    <canvas id="map" tabindex="0" role="img" aria-label="Map of Munich. The numbers behind it are in the tables below."></canvas>
-    <div class="zoom"><button id="in" aria-label="Zoom in">+</button><button id="out" aria-label="Zoom out">−</button></div>
+    <canvas id="map" tabindex="0" role="img" aria-label="Map of Munich. The numbers behind it are in the tables below." data-de-label="Karte von München. Die Zahlen dazu stehen in den Tabellen darunter."></canvas>
+    <div class="zoom"><button id="in" aria-label="Zoom in" data-de-label="Vergrößern">+</button><button id="out" aria-label="Zoom out" data-de-label="Verkleinern">−</button></div>
     <div class="tip" id="tip"></div>
   </div>
   <div class="under"><p id="say" aria-live="polite"></p><div class="legend" id="legend"></div></div>
 
+  <section id="answer">
+    <h2 data-de="Mein Fazit">My conclusion</h2>
+    <ol class="points" id="points"></ol>
+  </section>
+
   <section>
-    <h2>What the model shows</h2>
+    <h2 data-de="Was das Modell zeigt">What the model shows</h2>
     <div class="facts" id="facts"></div>
   </section>
 
   <section>
-    <h2>Areas with weaker access today gain more on a normal day</h2>
-    <p>City residents in five equal groups, by how many people they can reach within 45 minutes today. Bars show how many more people the U5 extension puts in reach.</p>
-    <div class="legend"><span><i class="a"></i>Normal day</span><span><i class="b"></i>During a trunk line closure</span></div>
+    <h2 id="timeh"></h2>
+    <div id="time"></div>
+    <div class="wide" tabindex="0" role="region" aria-label="Table: time saved" data-de-label="Tabelle: gesparte Zeit"><table id="timetable"></table></div>
+    <p class="note" id="timenote"></p>
+  </section>
+
+  <section>
+    <h2 data-de="Wer heute schlechter angebunden ist, gewinnt an einem normalen Tag mehr">Areas with weaker access today gain more on a normal day</h2>
+    <p data-de="Die Münchner Bevölkerung in fünf gleich großen Gruppen, geordnet danach, wie viele Menschen sie heute in 45 Minuten erreicht. Die Balken zeigen, wie viele Menschen durch die U5 zusätzlich erreichbar werden.">City residents in five equal groups, by how many people they can reach within 45 minutes today. Bars show how many more people the U5 extension puts in reach.</p>
+    <div class="legend"><span><i class="a"></i><em data-de="Normaler Tag">Normal day</em></span><span><i class="b"></i><em data-de="Bei gesperrter Stammstrecke">During a trunk line closure</em></span></div>
     <div class="bars" id="bars"></div>
   </section>
 
   <section>
-    <h2>How sure is this?</h2>
-    <p>The benefit depends on how often and how fast the U5 runs to Pasing. The table shows the average change per city resident, in people within 45 minutes.</p>
-    <div class="wide"><table id="sens"></table></div>
+    <h2 data-de="Wie sicher ist das?">How sure is this?</h2>
+    <p data-de="Der Nutzen hängt davon ab, wie oft und wie schnell die U5 nach Pasing fährt. Die Tabelle zeigt die mittlere Änderung je Einwohner:in, in Menschen, die in 45 Minuten erreichbar sind.">The benefit depends on how often and how fast the U5 runs to Pasing. The table shows the average change per city resident, in people within 45 minutes.</p>
+    <div class="wide" tabindex="0" role="region" aria-label="Table: how sure is this" data-de-label="Tabelle: Wie sicher ist das"><table id="sens"></table></div>
   </section>
 
   <section class="cols">
     <div>
-      <h2>How it works</h2>
+      <h2 data-de="So funktioniert es">How it works</h2>
       <ul>
-        <li>The published timetable for Wednesday 13 January 2027 gives every departure by U-Bahn, S-Bahn, tram, bus and regional train.</li>
-        <li>For each 200 m square with residents, a connection scan finds the fastest door-to-door trips: walk, wait, ride, change, walk.</li>
-        <li>This is repeated every 5 minutes from 07:30 to 08:25 and averaged, so waiting counts.</li>
-        <li>Census data gives the number of residents within reach. Only Munich and its inner suburbs count, 2.3 million people in total.</li>
-        <li>A second, separately written algorithm gives the same results on a sample of the real network.</li>
+        <li data-de="Der veröffentlichte Fahrplan für Mittwoch, 13. Januar 2027, liefert jede Abfahrt von U-Bahn, S-Bahn, Tram, Bus und Regionalzug.">The published timetable for Wednesday 13 January 2027 gives every departure by U-Bahn, S-Bahn, tram, bus and regional train.</li>
+        <li data-de="Für jedes bewohnte Quadrat von 200 m sucht ein Algorithmus (Connection Scan) die schnellsten Wege von Tür zu Tür: gehen, warten, fahren, umsteigen, gehen.">For each 200 m square with residents, a connection scan finds the fastest door-to-door trips: walk, wait, ride, change, walk.</li>
+        <li data-de="Das wird von 7:30 bis 8:25 Uhr alle 5 Minuten wiederholt und gemittelt, damit Wartezeit zählt.">This is repeated every 5 minutes from 07:30 to 08:25 and averaged, so waiting counts.</li>
+        <li data-de="Zensusdaten zeigen, wie viele Menschen erreichbar sind. Es zählen nur München und das nahe Umland, zusammen 2,3 Millionen Menschen.">Census data gives the number of residents within reach. Only Munich and its inner suburbs count, 2.3 million people in total.</li>
+        <li data-de="Ein zweiter, getrennt geschriebener Algorithmus liefert für eine Stichprobe im echten Netz dieselben Ergebnisse.">A second, separately written algorithm gives the same results on a sample of the real network.</li>
       </ul>
     </div>
     <div>
-      <h2>What it leaves out</h2>
+      <h2 data-de="Was fehlt">What it leaves out</h2>
       <ul>
-        <li><b>Crowding.</b> During a closure the U5 would be very full. The model assumes everyone fits.</li>
-        <li><b>Replacement buses.</b> None are included in the closure, so it is a worst case.</li>
-        <li><b>New bus routes.</b> Buses and trams stay as they are today.</li>
-        <li><b>Jobs.</b> The measure counts residents, because I found no open data on jobs at this detail.</li>
-        <li><b>Works at Laim.</b> The January 2027 timetable already contains construction changes: most S-Bahn trains from Pasing towards the centre skip Laim.</li>
-        <li><b>Delays and stairs.</b> Trains run on time, and the walk down to platforms is not counted.</li>
-        <li><b>Assumed values.</b> The 7-minute run from Laimer Platz to Pasing and the exact station positions are estimates based on the city's plans.</li>
+        <li data-de="<b>Überfüllung.</b> Bei einer Sperrung wäre die U5 sehr voll. Das Modell nimmt an, dass alle Platz finden."><b>Crowding.</b> During a closure the U5 would be very full. The model assumes everyone fits.</li>
+        <li data-de="<b>Ersatzbusse.</b> Sie sind bei der Sperrung nicht enthalten; es ist also der schlimmste Fall."><b>Replacement buses.</b> None are included in the closure, so it is a worst case.</li>
+        <li data-de="<b>Neue Buslinien.</b> Busse und Trams bleiben wie heute."><b>New bus routes.</b> Buses and trams stay as they are today.</li>
+        <li data-de="<b>Arbeitsplätze.</b> Als Ziele zählen Einwohner:innen. Die Stadt veröffentlicht Beschäftigte je Stadtbezirk nur nach dem Wohnort, nicht nach dem Arbeitsort."><b>Jobs.</b> Residents stand in for destinations. The city publishes employees per district only by where they live, not by where they work.</li>
+        <li data-de="<b>Bauarbeiten in Laim.</b> Der Fahrplan für Januar 2027 enthält bereits Änderungen durch Baustellen: Die meisten S-Bahnen von Pasing in die Innenstadt halten nicht in Laim."><b>Works at Laim.</b> The January 2027 timetable already contains construction changes: most S-Bahn trains from Pasing towards the centre skip Laim.</li>
+        <li data-de="<b>Verspätungen und Treppen.</b> Alle Züge sind pünktlich, und der Weg hinunter zum Bahnsteig zählt nicht."><b>Delays and stairs.</b> Trains run on time, and the walk down to platforms is not counted.</li>
+        <li data-de="<b>Angenommene Werte.</b> Die 7 Minuten Fahrzeit vom Laimer Platz nach Pasing und die genaue Lage der Bahnhöfe sind aus den Plänen der Stadt geschätzt."><b>Assumed values.</b> The 7-minute run from Laimer Platz to Pasing and the exact station positions are estimates based on the city's plans.</li>
       </ul>
     </div>
   </section>
 
   <footer>
-    <p>A project by Saheel Khirodkar, M.Sc. Transportation Systems, TU Munich. Code, data and tests: <a href="https://github.com/Saheelism/munich-transit-scenarios">github.com/Saheelism/munich-transit-scenarios</a>. Independent student project, not affiliated with MVV, MVG or the City of Munich.</p>
-    <p>Timetable: Münchner Verkehrs- und Tarifverbund GmbH (MVV), CC BY 4.0, <span id="date"></span>. Population: © Statistisches Bundesamt (Destatis), Zensus 2022, own processing. City boundary: © OpenStreetMap contributors, ODbL.</p>
+    <p data-de="Ein Projekt von Saheel Khirodkar, M.Sc. Transportation Systems, TU München. Code, Daten und Tests: <a href=&quot;https://github.com/Saheelism/munich-transit-scenarios&quot;>github.com/Saheelism/munich-transit-scenarios</a>. Unabhängiges Studienprojekt, ohne Verbindung zu MVV, MVG oder der Landeshauptstadt München.">A project by Saheel Khirodkar, M.Sc. Transportation Systems, TU Munich. Code, data and tests: <a href="https://github.com/Saheelism/munich-transit-scenarios">github.com/Saheelism/munich-transit-scenarios</a>. Independent student project, not affiliated with MVV, MVG or the City of Munich.</p>
+    <p><span data-de="Fahrplan">Timetable</span>: Münchner Verkehrs- und Tarifverbund GmbH (MVV), CC BY 4.0, <span id="date"></span>. <span data-de="Bevölkerung">Population</span>: © Statistisches Bundesamt (Destatis), Zensus 2022, <span data-de="eigene Berechnung. Stadtgrenze: © OpenStreetMap-Mitwirkende, ODbL.">own processing. City boundary: © OpenStreetMap contributors, ODbL.</span></p>
   </footer>
 </main>
 <script>
+// ---------- language: German texts sit in data-de next to the English ones, everything made here uses t() ----------
+const keep = { get: () => { try { return localStorage.getItem('lang'); } catch { return null; } }, set: (v) => { try { localStorage.setItem('lang', v); } catch { /* private mode */ } } };
+const asked = new URLSearchParams(location.search).get('lang') || keep.get() || navigator.language || 'en';
+const lang = asked.startsWith('de') ? 'de' : 'en', t = (en, de) => (lang === 'de' ? de : en);
+document.documentElement.lang = lang;
+if (lang === 'de') {
+  document.title = 'Wem nützt die U5 nach Pasing?';
+  document.querySelectorAll('[data-de]').forEach((e) => { e.innerHTML = e.dataset.de; });
+  document.querySelectorAll('[data-de-label]').forEach((e) => e.setAttribute('aria-label', e.dataset.deLabel));
+  document.getElementById('lang').textContent = 'English'; document.getElementById('lang').lang = 'en';
+}
+document.getElementById('lang').onclick = () => { keep.set(lang === 'de' ? 'en' : 'de'); const u = new URL(location.href); u.searchParams.delete('lang'); if (u.href === location.href) location.reload(); else location.replace(u); };
+
 const VIEWS = [
-  { id: 'gain', label: 'U5, normal day', a: 'today', b: 'u5', ramp: 'g', key: 'u5_normal_day' },
-  { id: 'loss', label: 'Trunk line closed', a: 'today', b: 'closed', ramp: 'l', key: 'closure_without_u5' },
-  { id: 'save', label: 'U5 during the closure', a: 'closed', b: 'closed_u5', ramp: 'g', key: 'u5_during_closure' },
-  { id: 'now', label: 'Access today', a: null, b: 'today', ramp: 'g' },
+  { id: 'save', label: t('U5 during a closure', 'U5 bei Sperrung'), a: 'closed', b: 'closed_u5', ramp: 'g', key: 'u5_during_closure' },
+  { id: 'gain', label: t('U5, normal day', 'U5, normaler Tag'), a: 'today', b: 'u5', ramp: 'g', key: 'u5_normal_day' },
+  { id: 'time', label: t('Minutes saved, normal day', 'Gesparte Minuten, normaler Tag'), minutes: 0, ramp: 'g' },
+  { id: 'loss', label: t('Trunk line closed', 'Stammstrecke gesperrt'), a: 'today', b: 'closed', ramp: 'l', key: 'closure_without_u5' },
+  { id: 'now', label: t('Access today', 'Erreichbarkeit heute'), a: null, b: 'today', ramp: 'g' },
 ];
+const MINUTES = [0.2, 1, 2, 4, 6]; // minutes saved per trip
 const CHANGE = [1, 10, 25, 50, 100], LEVEL = [100, 400, 800, 1200, 1600]; // thousand residents
 const $ = (id) => document.getElementById(id);
-const nf = new Intl.NumberFormat('en-GB');
+const nf = new Intl.NumberFormat(lang === 'de' ? 'de-DE' : 'en-GB');
 const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const near = (n, to) => nf.format(Math.round(n / to) * to);
+const dec = (n, d = 1) => n.toLocaleString(lang === 'de' ? 'de-DE' : 'en-GB', { minimumFractionDigits: d, maximumFractionDigits: d }), pct = (n, d = 0) => dec(n, d) + t('%', ' %');
 let D, S = { view: 'save', limit: 1 }, cam, cells = new Map(), hover = -1;
 
 (async () => { D = window.DATA || await (await fetch('web.json')).json(); start(); })()
-  .catch(() => { $('say').textContent = 'The map data could not be loaded. Please reload the page.'; });
+  .catch(() => { $('say').textContent = t('The map data could not be loaded. Please reload the page.', 'Die Kartendaten konnten nicht geladen werden. Bitte die Seite neu laden.'); });
 
 function xy(lat, lon) {
   const u = lon - 11.55, v = lat - 48.14, m = [1, u, v, u * u, u * v, v * v];
@@ -173,8 +213,8 @@ function start() {
   D.box = [Math.min(...xs) - 1500, Math.min(...ys) - 400, Math.max(...xs) + 400, Math.max(...ys) + 400];
   buttons($('views'), VIEWS.map((v) => [v.id, v.label]), 'view');
   buttons($('limits'), D.budgets.map((b, i) => [i, `${b} min`]), 'limit');
-  $('date').textContent = `downloaded ${D.source[0].match(/downloaded (\S+)/)?.[1] || ''}`;
-  facts(); bars(); sens(); resize();
+  $('date').textContent = `${t('downloaded', 'abgerufen')} ${D.source[0].match(/downloaded (\S+)/)?.[1] || ''}`;
+  answer(); facts(); time(); bars(); sens(); resize();
   new ResizeObserver(resize).observe($('map'));
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', paint);
   new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
@@ -205,12 +245,13 @@ const px = (p) => [(p[0] - cam.x) * scale() + cam.w / 2, cam.h / 2 - (p[1] - cam
 const back = (a, b) => [(a - cam.w / 2) / scale() + cam.x, (cam.h / 2 - b) / scale() + cam.y];
 const view = () => VIEWS.find((v) => v.id === S.view);
 function value(i, v = view()) {
+  if (v.minutes !== undefined) return D.zones.minutes[v.minutes][i] / 10;
   const R = D.zones.reach, b = R[v.b][S.limit][i];
   return (v.a ? Math.abs(b - R[v.a][S.limit][i]) : b) / 10;
 }
 function paint() {
   if (!cam) return;
-  const g = $('map').getContext('2d'), v = view(), steps = v.a ? CHANGE : LEVEL;
+  const g = $('map').getContext('2d'), v = view(), steps = v.minutes !== undefined ? MINUTES : v.a ? CHANGE : LEVEL;
   const col = [css('--none'), ...[1, 2, 3, 4, 5].map((n) => css(`--${v.ramp}${n}`))];
   g.setTransform(cam.dpr, 0, 0, cam.dpr, 0, 0);
   g.fillStyle = css('--card'); g.fillRect(0, 0, cam.w, cam.h);
@@ -230,7 +271,7 @@ function paint() {
   const z = Math.sqrt(cam.k);
   seg(D.lineXY.T, css('--tram'), 0.7 * z); seg(D.lineXY.S, css('--rail'), 1.1 * z); seg(D.lineXY.U, css('--rail'), 1.1 * z);
   g.strokeStyle = css('--city'); g.lineWidth = 1.2; g.beginPath(); D.cityXY.forEach((p, i) => (i ? g.lineTo(...px(p)) : g.moveTo(...px(p)))); g.stroke();
-  const planned = v.id === 'gain' || v.id === 'save';
+  const planned = v.id === 'gain' || v.id === 'save' || v.id === 'time';
   g.setLineDash(planned ? [] : [5, 6]);
   g.strokeStyle = css('--u5'); g.lineWidth = 4; g.beginPath(); [D.endXY, ...D.stopXY].forEach((p, i) => (i ? g.lineTo(...px(p)) : g.moveTo(...px(p)))); g.stroke();
   g.setLineDash([]);
@@ -246,28 +287,32 @@ function paint() {
   legend(col, steps, v); say(v);
 }
 function legend(col, steps, v) {
-  const names = [`under ${nf.format(steps[0])}`, ...steps.slice(1).map((s, i) => `${nf.format(steps[i])}–${nf.format(s)}`), `over ${nf.format(steps[4])}`];
-  const title = v.a ? (v.ramp === 'l' ? 'Fewer' : 'More') + ' people in reach, thousands:' : 'People in reach, thousands:';
+  $('limits').style.display = v.minutes !== undefined ? 'none' : '';
+  const names = [`${t('under', 'unter')} ${nf.format(steps[0])}`, ...steps.slice(1).map((s, i) => `${nf.format(steps[i])}–${nf.format(s)}`), `${t('over', 'über')} ${nf.format(steps[4])}`];
+  const title = v.minutes !== undefined ? t('Minutes saved per trip:', 'Gesparte Minuten pro Fahrt:') : v.a ? (v.ramp === 'l' ? t('Fewer people in reach, thousands:', 'Weniger Menschen erreichbar, in Tausend:') : t('More people in reach, thousands:', 'Mehr Menschen erreichbar, in Tausend:')) : t('People in reach, thousands:', 'Erreichbare Menschen, in Tausend:');
   $('legend').innerHTML = `<span>${title}</span>` + names.map((n, i) => `<span><i style="background:${col[i]}"></i>${n}</span>`).join('');
 }
 function say(v) {
   const b = D.budgets[S.limit], B = D.summary.budgets[b];
-  if (!v.a) { $('say').textContent = `Today the average city resident can reach ${near(B.u5_normal_day.mean_before, 10000)} people within ${b} minutes.`; return; }
-  const c = B[v.key], n = near(Math.abs(c.mean_change), 100), p = Math.abs(c.mean_change_pct).toFixed(1);
-  $('say').textContent = v.id === 'loss' ? `City residents lose ${n} people within ${b} minutes on average (${p}%).`
-    : `City residents gain ${n} people within ${b} minutes on average (${p}%)${v.id === 'save' ? ', compared with a closure without the extension' : ''}.`;
+  if (v.minutes !== undefined) { const m = D.summary.minutes; $('say').textContent = t(`People near the new stations save ${dec(m.near_minutes)} minutes per public transport trip on average. Across the city it is ${near(m.city_seconds, 1)} seconds.`, `Menschen nahe den neuen Bahnhöfen sparen im Mittel ${dec(m.near_minutes)} Minuten pro ÖPNV-Fahrt. In der ganzen Stadt sind es ${near(m.city_seconds, 1)} Sekunden.`); return; }
+  if (!v.a) { const n = near(B.u5_normal_day.mean_before, 10000); $('say').textContent = t(`Today the average city resident can reach ${n} people within ${b} minutes.`, `Heute erreicht man in München im Mittel ${n} Menschen in ${b} Minuten.`); return; }
+  const c = B[v.key], n = near(Math.abs(c.mean_change), 100), p = pct(Math.abs(c.mean_change_pct), 1);
+  $('say').textContent = v.id === 'loss' ? t(`City residents lose ${n} people within ${b} minutes on average (${p}).`, `Im Mittel sind für Münchner:innen ${n} Menschen weniger in ${b} Minuten erreichbar (${p}).`)
+    : t(`City residents gain ${n} people within ${b} minutes on average (${p})${v.id === 'save' ? ', compared with a closure without the extension' : ''}.`, `Im Mittel sind für Münchner:innen ${n} Menschen mehr in ${b} Minuten erreichbar (${p})${v.id === 'save' ? ', verglichen mit einer Sperrung ohne die Verlängerung' : ''}.`);
 }
 function hide() { hover = -1; $('tip').style.visibility = 'hidden'; }
 function show(ex, ey) {
-  const p = back(ex, ey), i = cells.get(Math.floor(p[0] / 200) * 1e6 + Math.floor(p[1] / 200)), t = $('tip');
+  const p = back(ex, ey), i = cells.get(Math.floor(p[0] / 200) * 1e6 + Math.floor(p[1] / 200)), box = $('tip');
   if (i === undefined) { if (hover >= 0) { hide(); paint(); } return; }
   if (i !== hover) { hover = i; paint(); }
   const v = view(), R = D.zones.reach, k = (id) => near(R[id][S.limit][i] * 100, 1000), b = D.budgets[S.limit];
-  const rows = v.a ? { gain: ['Today', 'With the U5'], loss: ['Today', 'Trunk line closed'], save: ['Closed, without U5', 'Closed, with U5'] }[v.id] : [null, 'Today'];
-  t.innerHTML = `${nf.format(D.zones.pop[i])} residents live here<br>People within ${b} min:<br>` + (v.a ? `${rows[0]}: <b>${k(v.a)}</b><br>` : '') + `${rows[1]}: <b>${k(v.b)}</b>`;
-  t.style.left = `${Math.max(6, Math.min(cam.w - 232, ex + 14))}px`;
-  t.style.top = `${ey + 120 > cam.h ? ey - 108 : ey + 14}px`;
-  t.style.visibility = 'visible';
+  const today = t('Today', 'Heute'), rows = v.a ? { gain: [today, t('With the U5', 'Mit der U5')], loss: [today, t('Trunk line closed', 'Stammstrecke gesperrt')], save: [t('Closed, without U5', 'Gesperrt, ohne U5'), t('Closed, with U5', 'Gesperrt, mit U5')] }[v.id] : [null, today];
+  const live = t(`${nf.format(D.zones.pop[i])} residents live here`, `${nf.format(D.zones.pop[i])} Menschen wohnen hier`);
+  box.innerHTML = v.minutes !== undefined ? `${live}<br>${t('Saved per trip:', 'Gespart pro Fahrt:')}<br>${t('Normal day', 'Normaler Tag')}: <b>${dec(D.zones.minutes[0][i] / 10)} min</b><br>${t('During a closure', 'Bei Sperrung')}: <b>${dec(D.zones.minutes[1][i] / 10)} min</b>`
+    : `${live}<br>${t(`People within ${b} min:`, `Menschen in ${b} Min.:`)}<br>` + (v.a ? `${rows[0]}: <b>${k(v.a)}</b><br>` : '') + `${rows[1]}: <b>${k(v.b)}</b>`;
+  box.style.left = `${Math.max(6, Math.min(cam.w - 232, ex + 14))}px`;
+  box.style.top = `${ey + 120 > cam.h ? ey - 108 : ey + 14}px`;
+  box.style.visibility = 'visible';
 }
 function zoom(f, ax = cam.w / 2, ay = cam.h / 2) {
   const p = back(ax, ay); cam.k = Math.max(0.7, Math.min(12, cam.k * f));
@@ -300,27 +345,54 @@ function controls() {
 }
 
 // ---------- text and tables, always filled from the results file ----------
+function answer() {
+  const s = D.summary, B = s.budgets[s.main_budget], n = s.near_new_stations, m = s.minutes, half = B.sensitivity.half_the_trains;
+  const full = Math.round(B.share_of_closure_loss_avoided_pct), part = Math.round(half.share_of_closure_loss_avoided_pct);
+  const rows = [
+    [t('It is a local project, not a faster city', 'Ein Projekt für den Westen, kein schnelleres München'),
+      t(`The ${near(n.residents, 1000)} people within ${n.radius_m} m of the new stations save ${dec(m.near_minutes)} minutes per trip. The city average is ${near(m.city_seconds, 1)} seconds. Bus lines that feed the new stations would spread the gain, so they should be planned before the opening.`,
+        `Die ${near(n.residents, 1000)} Menschen im Umkreis von ${n.radius_m} m der neuen Bahnhöfe sparen ${dec(m.near_minutes)} Minuten pro Fahrt. Im Stadtmittel sind es ${near(m.city_seconds, 1)} Sekunden. Buslinien zu den neuen Bahnhöfen würden den Nutzen verteilen und sollten vor der Eröffnung geplant sein.`)],
+    [t('Its strongest side is a closed trunk line', 'Am stärksten hilft sie bei gesperrter Stammstrecke'),
+      t(`On such a day it saves ${dec(m.closure_ratio)} times as much travel time as on a normal day. The operating plan for closures should be built around the U5.`,
+        `An so einem Tag spart sie ${dec(m.closure_ratio)}-mal so viel Fahrzeit wie an einem normalen. Das Betriebskonzept für Sperrungen sollte deshalb auf der U5 aufbauen.`)],
+    [t('Every train should run to Pasing', 'Jeder Zug sollte bis Pasing fahren'),
+      t(`If only every second train does, the share of the closure's loss that is made up falls from ${full}% to ${part}%.`, `Fährt nur jeder zweite Zug weiter, sinkt der ausgeglichene Anteil des Verlusts bei einer Sperrung von ${full} % auf ${part} %.`)],
+    [t('Saved time alone does not pay for it', 'Die gesparte Zeit allein trägt die Kosten nicht'),
+      t(`Today's passengers would save about ${near(m.hours_day, 50)} hours per working day. At the official ${dec(m.eur_per_hour, 2)} € per hour that is about ${dec(m.million_year)} million € a year, against a cost of about 1.3 billion €. The case rests on what is not counted here: new passengers, homes and the later line to Freiham.`,
+        `Die heutigen Fahrgäste würden rund ${near(m.hours_day, 50)} Stunden pro Werktag sparen. Mit dem amtlichen Wert von ${dec(m.eur_per_hour, 2)} € je Stunde sind das etwa ${dec(m.million_year)} Mio. € im Jahr, bei Kosten von rund 1,3 Mrd. €. Das Projekt lebt also von dem, was hier nicht zählt: neue Fahrgäste, neue Wohnungen und die spätere Strecke nach Freiham.`)],
+  ];
+  $('points').innerHTML = rows.map(([a, b]) => `<li><div><b>${a}</b><span>${b}</span></div></li>`).join('');
+}
+function time() {
+  const m = D.summary.minutes;
+  $('timeh').textContent = t(`The extension saves about ${near(m.hours_day, 50)} hours of travel per working day`, `Die Verlängerung spart rund ${near(m.hours_day, 50)} Stunden Fahrzeit pro Werktag`);
+  $('time').innerHTML = `<p>${t(`Nobody publishes who travels where, so the model spreads trips over all residents: near places attract more trips than far ones. Each person makes ${dec(m.trips, 2)} public transport trips per working day, the average in the city's 2023 survey. How far people are willing to travel is not known exactly, so the table shows three versions.`,
+    `Wer wohin fährt, wird nicht veröffentlicht. Das Modell verteilt die Fahrten daher auf alle Einwohner:innen: Nahe Ziele ziehen mehr Fahrten an als ferne. Jede Person macht ${dec(m.trips, 2)} ÖPNV-Fahrten pro Werktag, das Mittel aus der Erhebung der Stadt von 2023. Wie weit Menschen zu fahren bereit sind, ist nicht genau bekannt, deshalb zeigt die Tabelle drei Varianten.`)}</p>`;
+  $('timetable').innerHTML = `<thead><tr><th>${t('Average trip in the model', 'Mittlere Fahrt im Modell')}</th><th>${t('Hours saved, normal day', 'Gesparte Stunden, normaler Tag')}</th><th>${t('Hours saved, trunk line closed', 'Gesparte Stunden, Stammstrecke gesperrt')}</th><th>${t('Value per year, normal days', 'Wert pro Jahr, normale Tage')}</th></tr></thead><tbody>${m.versions.map((v) => `<tr><td>${Math.round(v.trip_minutes)} min${v.main ? t(' (main case)', ' (Hauptfall)') : ''}</td><td>${near(v.hours_normal, 50)}</td><td>${near(v.hours_closure, 50)}</td><td>${dec(v.million_year)} ${t('million €', 'Mio. €')}</td></tr>`).join('')}</tbody>`;
+  $('timenote').innerHTML = t(`Value: ${dec(m.eur_per_hour, 2)} € per hour and ${m.days} days a year, as in the German standard appraisal (<a href="https://www.bmv.de/SharedDocs/DE/Anlage/E/standardisierte-bewertung-2016plus-anhang-4-berechnungsblaetter.pdf?__blob=publicationFile">Standardisierte Bewertung 2016+</a>). That method also counts new passengers, fewer car trips, operation and environment, and gives small time savings less weight, so this is one part of a benefit-cost study, not a replacement. Cost: <a href="https://stadt.muenchen.de/news/260210_mobilitaet.html">City of Munich, February 2026</a>. The city's own appraisal reached the funding threshold when <a href="https://risi.muenchen.de/risi/dokument/v/8141456">calculated together with the line to Freiham</a>.`,
+    `Wert: ${dec(m.eur_per_hour, 2)} € je Stunde und ${m.days} Tage im Jahr wie in der <a href="https://www.bmv.de/SharedDocs/DE/Anlage/E/standardisierte-bewertung-2016plus-anhang-4-berechnungsblaetter.pdf?__blob=publicationFile">Standardisierten Bewertung 2016+</a>. Dieses Verfahren zählt auch neue Fahrgäste, weniger Autofahrten, Betrieb und Umwelt und gewichtet kleine Zeitgewinne geringer. Dies hier ist also ein Teil einer Nutzen-Kosten-Untersuchung und kein Ersatz. Kosten: <a href="https://stadt.muenchen.de/news/260210_mobilitaet.html">Landeshauptstadt München, Februar 2026</a>. Die Bewertung der Stadt erreichte die Förderschwelle <a href="https://risi.muenchen.de/risi/dokument/v/8141456">zusammen mit der Strecke nach Freiham</a>.`);
+}
 function facts() {
   const s = D.summary, B = s.budgets[s.main_budget], n = s.near_new_stations;
   const shares = [B.share_of_closure_loss_avoided_pct, ...Object.values(B.sensitivity).map((x) => x.share_of_closure_loss_avoided_pct)].map(Math.round);
-  const times = B.u5_during_closure.mean_change / B.u5_normal_day.mean_change;
+  const times = dec(B.u5_during_closure.mean_change / B.u5_normal_day.mean_change), near10 = Math.round(n.u5_normal_day.mean_change_pct), range = `${Math.min(...shares)}–${Math.max(...shares)}`;
   $('facts').innerHTML = [
-    [`+${Math.round(n.u5_normal_day.mean_change_pct)}% nearby`, `The ${near(n.residents, 1000)} people living within ${n.radius_m} m of the new stations gain ${near(n.u5_normal_day.mean_change, 1000)} people in reach on average. Across the whole city the gain is only ${B.u5_normal_day.mean_change_pct.toFixed(1)}%.`],
-    [`${times.toFixed(1)} times the value`, `When the S-Bahn trunk line is closed, the extension brings ${near(B.u5_during_closure.mean_change, 100)} people per resident into reach, compared with ${near(B.u5_normal_day.mean_change, 100)} on a normal day.`],
-    [`${Math.min(...shares)}–${Math.max(...shares)}% recovered`, `A closure costs the average resident ${near(-B.closure_without_u5.mean_change, 1000)} people in reach. The extension makes up this share of the loss, depending on how often and how fast it runs.`],
+    [t(`+${near10}% nearby`, `+${near10} % in der Nähe`), t(`The ${near(n.residents, 1000)} people living within ${n.radius_m} m of the new stations gain ${near(n.u5_normal_day.mean_change, 1000)} people in reach on average. Across the whole city the gain is only ${pct(B.u5_normal_day.mean_change_pct, 1)}.`, `Die ${near(n.residents, 1000)} Menschen im Umkreis von ${n.radius_m} m der neuen Bahnhöfe erreichen im Mittel ${near(n.u5_normal_day.mean_change, 1000)} Menschen mehr. In der ganzen Stadt beträgt der Gewinn nur ${pct(B.u5_normal_day.mean_change_pct, 1)}.`)],
+    [t(`${times} times the value`, `${times}-facher Nutzen`), t(`When the S-Bahn trunk line is closed, the extension brings ${near(B.u5_during_closure.mean_change, 100)} people per resident into reach, compared with ${near(B.u5_normal_day.mean_change, 100)} on a normal day.`, `Ist die Stammstrecke gesperrt, macht die Verlängerung im Mittel ${near(B.u5_during_closure.mean_change, 100)} Menschen zusätzlich erreichbar, an einem normalen Tag ${near(B.u5_normal_day.mean_change, 100)}.`)],
+    [t(`${range}% recovered`, `${range} % ausgeglichen`), t(`A closure costs the average resident ${near(-B.closure_without_u5.mean_change, 1000)} people in reach. The extension makes up this share of the loss, depending on how often and how fast it runs.`, `Eine Sperrung kostet im Mittel ${near(-B.closure_without_u5.mean_change, 1000)} erreichbare Menschen. Diesen Anteil des Verlusts gleicht die Verlängerung aus, je nachdem, wie oft und wie schnell sie fährt.`)],
   ].map(([a, b]) => `<div><strong>${a}</strong><p>${b}</p></div>`).join('');
 }
 function bars() {
   const f = D.summary.fifths_by_access_today, max = Math.max(...f.map((x) => Math.max(x.u5_normal_day, x.u5_during_closure)));
-  const names = ['Weakest access', 'Second', 'Middle', 'Fourth', 'Best access'];
+  const names = t(['Weakest access', 'Second', 'Middle', 'Fourth', 'Best access'], ['Schlechteste Anbindung', 'Zweite', 'Mittlere', 'Vierte', 'Beste Anbindung']);
   $('bars').innerHTML = f.map((x, i) => `<div class="row"><div>${names[i]}</div><div class="pair">${[['a', x.u5_normal_day], ['b', x.u5_during_closure]].map(([c, v]) => `<div class="bar"><i class="${c}" style="width:${(v / max) * 78}%"></i>${near(v, 100)}</div>`).join('')}</div></div>`).join('');
 }
 function sens() {
   const B = D.summary.budgets[D.summary.main_budget];
-  const row = (t, a, b, s) => `<tr><td>${t}</td><td>+${near(a.mean_change, 100)}</td><td>+${near(b.mean_change, 100)}</td><td>${Math.round(s)}%</td></tr>`;
-  $('sens').innerHTML = '<thead><tr><th>U5 to Pasing</th><th>Normal day</th><th>During a closure</th><th>Closure loss made up</th></tr></thead><tbody>'
-    + row('Every 5 minutes, 7-minute run (main case)', B.u5_normal_day, B.u5_during_closure, B.share_of_closure_loss_avoided_pct)
-    + Object.values(B.sensitivity).map((x) => row(x.title, x.normal_day, x.during_closure, x.share_of_closure_loss_avoided_pct)).join('') + '</tbody>';
+  const row = (t, a, b, s) => `<tr><td>${t}</td><td>+${near(a.mean_change, 100)}</td><td>+${near(b.mean_change, 100)}</td><td>${pct(s)}</td></tr>`;
+  $('sens').innerHTML = `<thead><tr><th>${t('U5 to Pasing', 'U5 nach Pasing')}</th><th>${t('Normal day', 'Normaler Tag')}</th><th>${t('During a closure', 'Bei Sperrung')}</th><th>${t('Closure loss made up', 'Ausgeglichener Verlust')}</th></tr></thead><tbody>`
+    + row(t('Every 5 minutes, 7-minute run (main case)', 'Alle 5 Minuten, 7 Minuten Fahrzeit (Hauptfall)'), B.u5_normal_day, B.u5_during_closure, B.share_of_closure_loss_avoided_pct)
+    + Object.entries(B.sensitivity).map(([k, x]) => row(t(x.title, { half_the_trains: 'Nur jeder zweite Zug fährt bis Pasing (alle 10 Minuten)', slower_trains: 'Drei Minuten langsamer' }[k] || x.title), x.normal_day, x.during_closure, x.share_of_closure_loss_avoided_pct)).join('') + '</tbody>';
 }
 </script>
 </body>
